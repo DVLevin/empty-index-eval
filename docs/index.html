@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0e1622" />
+    <title>Empty Index Eval · Can your retrieval test catch a broken search?</title>
+    <meta
+      name="description"
+      content="Empty a search index and watch the score stay perfect. Try six retrieval checks, then take the Python tests back to your team."
+    />
+    <meta property="og:image" content="https://dvlevin.github.io/empty-index-eval/cover.png" />
+    <link rel="icon" href="mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="trials.js"></script>
+    <script defer src="replay.js"></script>
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="#start"
+        ><img width="35" height="35" alt="" src="mark.svg" />Empty Index Eval</a
+      >
+      <nav>
+        <a href="#film">Watch the film</a
+        ><a href="https://github.com/DVLevin/empty-index-eval">GitHub ↗</a>
+      </nav>
+    </header>
+    <main id="start">
+      <section class="wrap experiment" aria-labelledby="headline">
+        <div class="hypothesis">
+          <h1 id="headline">A perfect score.<br />Is search working?</h1>
+          <p>
+            Ten planetarium shows, each with a room and a start time. All 20 facts are in the chat
+            history. What if search finds nothing?
+          </p>
+          <div class="control">
+            <label for="size">Documents in the index</label
+            ><output id="count" for="size">10 of 10</output>
+            <input id="size" type="range" min="0" max="10" value="10" step="1" />
+          </div>
+          <div class="actions">
+            <button id="empty" type="button">Empty the index</button>
+            <label class="history"
+              ><input id="history" type="checkbox" checked /> Keep chat history</label
+            >
+          </div>
+        </div>
+        <div class="instrument">
+          <svg id="stack" viewBox="0 0 510 324" aria-hidden="true">
+            <defs>
+              <g id="sheet">
+                <path
+                  d="M56 0 255 -70 454 0V9L255 79 56 9Z"
+                  fill="#42607d"
+                  stroke="#101c29"
+                  stroke-width="2"
+                />
+                <path
+                  d="M56 0 255 -70 454 0 255 70Z"
+                  fill="currentColor"
+                  stroke="#0e1622"
+                  stroke-width="2"
+                />
+                <path
+                  d="M140 -5l97 -34M165 4l113 -40M190 13l113 -40M215 22l70 -25"
+                  stroke="#33506b"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+                <path d="M267 24l72 -25 34 12-73 26Z" fill="#e0a030" />
+              </g>
+            </defs>
+            <path
+              d="M43 235 255 160 467 235 255 310Z"
+              stroke="#f2c15a"
+              stroke-dasharray="8 8"
+              stroke-width="2"
+              fill="#142639"
+            />
+            <text
+              x="255"
+              y="243"
+              fill="#f2c15a"
+              font-family="monospace"
+              font-size="21"
+              text-anchor="middle"
+            >
+              0 documents
+            </text>
+            <g id="sheets"></g>
+          </svg>
+          <div class="scores" aria-live="polite" aria-atomic="true">
+            <div>Whole prompt<strong id="leaky">20/20</strong></div>
+            <div>Retrieved evidence<strong id="earned">20/20</strong></div>
+          </div>
+        </div>
+        <p id="verdict" aria-live="polite">
+          Both graders give full credit. Empty the index to see which one notices.
+        </p>
+        <small
+          >Replay of
+          <a href="https://github.com/DVLevin/empty-index-eval/blob/main/build_replay.py"
+            >22 Python runs</a
+          >
+          on fictional data. Each question earns one point for the room and one for the start
+          time.</small
+        >
+        <noscript
+          >Enable JavaScript for the replay, or <a href="#film">watch the film</a>.</noscript
+        >
+      </section>
+      <section class="shop" id="shop" aria-labelledby="shop-heading">
+        <div class="wrap">
+          <h2 id="shop-heading">Is “30 days” enough proof?</h2>
+          <p class="lead">
+            A customer asks how long they have to return a jacket. The shop requires the current
+            policy, revision 2. A draft, an old copy and the chat all say the same thing.
+          </p>
+          <div class="shopgrid">
+            <div>
+              <label for="scenario">Choose what search returns</label>
+              <select id="scenario">
+                <option value="empty">Nothing · fresh chat</option>
+                <option value="empty-stale">Nothing · answer in chat</option>
+                <option value="decoy">Unapproved draft</option>
+                <option value="outdated" selected>Approved ID · old revision</option>
+                <option value="correct">Current policy</option>
+                <option value="correct-stale">Current policy · answer in chat</option>
+              </select>
+              <p id="source"></p>
+              <p id="lesson" aria-live="polite"></p>
+            </div>
+            <div class="report" aria-live="polite">
+              <h3>Does this grader give credit?</h3>
+              <dl id="rules"></dl>
+              <small
+                >Each result comes from the
+                <a href="https://github.com/DVLevin/empty-index-eval/blob/main/sqlite_demo.py"
+                  >SQLite example</a
+                >. A false pass means the grader awarded credit without the required
+                evidence.</small
+              >
+              <p class="comparison">
+                <a href="https://github.com/DVLevin/empty-index-eval/blob/main/COMPARISON.md"
+                  >See the Ragas comparison ↗</a
+                >
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="film" class="wrap film" aria-labelledby="film-title">
+        <div>
+          <h2 id="film-title">Put the grader <br />to the test.</h2>
+          <p>
+            Watch the 52-second story, then try it with your team. Pick a question and agree on the
+            source that would prove the answer.
+          </p>
+          <a class="guide" href="https://github.com/DVLevin/empty-index-eval/blob/main/ADOPTION.md"
+            >Run the team exercise ↗</a
+          >
+        </div>
+        <div>
+          <video
+            controls
+            playsinline
+            preload="metadata"
+            poster="cover.png"
+            width="1920"
+            height="1080"
+            aria-label="A retrieval test that scored 20 out of 20 with an empty index. Silent film with on-screen text."
+            src="empty-index-eval.mp4"
+          ></video>
+          <a class="download" href="empty-index-eval.mp4" download
+            >Download the film (MP4, 4.4 MB)</a
+          >
+          <details>
+            <summary>Read the film transcript</summary>
+            <p>
+              My retrieval test scored 20/20. I emptied the search index. The score stayed perfect.
+            </p>
+            <p>
+              What if the return policy changed? A customer asks how long they have to return a
+              jacket. The assistant says 30 days. Did it check the current policy?
+            </p>
+            <p>
+              Turn off search and keep the history. The grader still awards one point for finding
+              the answer in yesterday’s chat. Clear the chat and retrieve an unapproved draft. The
+              words match and it awards the point again. Both are false passes.
+            </p>
+            <p>
+              Checking the document ID rejects the draft. But what if search finds revision 1 of the
+              right policy and the catalog requires revision 2? Both copies still say 30 days.
+              Checking the ID alone passes five of the six tests. Checking the revision too passes
+              all six. This measures the grader on these fixtures. Customer answer quality needs a
+              separate test.
+            </p>
+            <p>
+              Pick one question and an approved source. Test an empty index, a draft and an old
+              copy. Run the checks on every pull request. After cloning the repository, run
+              <code>python3 sqlite_demo.py</code> with Python 3.10+ and SQLite FTS5.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span>Built by Dima Levin</span
+      ><a href="https://github.com/DVLevin/empty-index-eval#install">Python library ↗</a
+      ><a href="https://github.com/DVLevin/empty-index-eval/blob/main/LICENSE">Apache 2.0</a>
+    </footer>
+  </body>
+</html>

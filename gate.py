@@ -3,7 +3,7 @@
 import argparse
 from dataclasses import replace
 
-from controls import Trial, audit
+from empty_index_eval import Trial, audit
 from demo import score_run
 from fixtures import QUESTIONS, SCHEDULE
 

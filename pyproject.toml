@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "empty-index-eval"
+version = "0.1.0"
+description = "Detect credit from stale history, wrong sources and outdated revisions in retrieval evaluations."
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/DVLevin/empty-index-eval"
+Documentation = "https://github.com/DVLevin/empty-index-eval/blob/main/ADOPTION.md"
+Demo = "https://dvlevin.github.io/empty-index-eval/"
+
+[tool.hatch.build.targets.wheel]
+packages = ["empty_index_eval"]
+
+[tool.hatch.build.targets.sdist]
+include = ["empty_index_eval", "pyproject.toml", "LICENSE"]
