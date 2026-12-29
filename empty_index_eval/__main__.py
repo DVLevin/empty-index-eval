@@ -279,7 +279,8 @@ def _checks(args):
         else:
             result = audit_outcomes(_load(args.file))
             summary = (
-                f"{result['automated_success']}/{result['planned']} reported · "
+                f"{result['automated_observed']}/{result['planned']} declarations received · "
+                f"{result['automated_success']}/{result['planned']} reported successful · "
                 f"{result['verified_success']}/{result['planned']} verified · "
                 f"{result['known_failure']} failed, {result['unknown']} unknown"
             )

@@ -90,3 +90,21 @@ class EvidenceCLI(unittest.TestCase):
             del body["plan"]["job"], body["verdicts"]["job"]
             r = self.command("suite", "-", "--json", data=json.dumps(body), code=2)
             self.assertEqual((r["status"], r["error"]), ("inconclusive", 1))
+
+    def test_text_distinguishes_negative_from_missing_declarations(self):
+        record = self.command("outcomes", "--example")
+        record["planned"] = record["planned"][:1]
+        record["receipts"] = record["receipts"][:1]
+        key = record["planned"][0]["case_id"]
+        for claims, code, count in [({key: False}, 0, 1), ({}, 2, 0)]:
+            record["automated"] = claims
+            result = subprocess.run(
+                [sys.executable, "-B", "-m", "empty_index_eval", "outcomes", "-"],
+                input=json.dumps(record),
+                text=True,
+                capture_output=True,
+                timeout=15,
+            )
+            self.assertEqual(result.returncode, code, result.stdout)
+            self.assertIn(f"{count}/1 declarations received", result.stdout)
+            self.assertIn("0/1 reported successful", result.stdout)
