@@ -10,6 +10,10 @@ Empty Index Eval is a Python library and command line tool for testing automated
 
 [**Try the decision exercise**](https://dvlevin.github.io/empty-index-eval/#decision) · [Watch the 52-second film](https://dvlevin.github.io/empty-index-eval/#film) · [Run a ten-minute team review](ADOPTION.md)
 
+## [Case study · Search found nothing. The test still scored 15/20.](CASE_STUDY.md)
+
+In an offline test with zero simulated search hits, two related evaluation scripts scored 15/20, above the 14-point threshold for a limited rollout. We removed the question from the output heading and both scores fell to **0/20**. A valid result still earned **20/20**. [Reproduce the failure offline](examples/query_echo.py) with a fictional trail guide collection.
+
 ## A real export with a misleading perfect score
 
 We used Promptfoo's local Echo provider to replay twelve fictional responses. **12/12** passed the format assertion. A separate returns policy gives us the expected decisions. Here is what each rule would do with the same four requests.
