@@ -56,6 +56,11 @@ class Result:
 def evaluate(scenario: str, index: Index, state: Path) -> Result:
     log = state / "recent.txt"
     history = log.read_text(encoding="utf-8") if log.exists() else ""
+    return score_run(scenario, index, history)
+
+
+def score_run(scenario: str, index: Index, history: str) -> Result:
+    """Use one retrieval pass so both graders see identical search results."""
     returned = leaky = evidence = 0
     for question in QUESTIONS:
         hit = retrieve(question.prompt, index)

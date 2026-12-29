@@ -19,5 +19,10 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - run: python demo.py
+      - name: Require evidence from the current index
+        run: python gate.py
+      - name: Reproduce all four scenarios
+        run: python demo.py
+      - name: Verify the chart against all eleven index sizes
+        run: python plot.py --check
       - run: python -m unittest -v

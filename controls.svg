@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="344" viewBox="0 0 800 344"
+  role="img" aria-labelledby="title desc">
+<title id="title">An empty index still gets full marks with stale history</title>
+<desc id="desc">The same 10 questions at each index size. The dashed whole-context score
+stays at 20/20. The solid retrieved-evidence score rises from 0/20
+to 20/20 as all 10 documents are restored.</desc>
+<rect width="800" height="344" rx="18" fill="#101923"/>
+<g font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" fill="#d0dbe7">
+  <path d="M106 70V250H746V70 M426 70V250 M106 160H746" stroke="#394857" stroke-width="1.5" fill="none"/>
+  <g text-anchor="end">
+    <text x="84" y="78">20/20</text>
+    <text x="84" y="168">10/20</text>
+    <text x="84" y="258">0/20</text>
+  </g>
+  <g text-anchor="middle" font-size="22">
+    <text x="106" y="290">0</text>
+<text x="170" y="290">1</text>
+<text x="234" y="290">2</text>
+<text x="298" y="290">3</text>
+<text x="362" y="290">4</text>
+<text x="426" y="290">5</text>
+<text x="490" y="290">6</text>
+<text x="554" y="290">7</text>
+<text x="618" y="290">8</text>
+<text x="682" y="290">9</text>
+<text x="746" y="290">10</text>
+    <text x="426" y="325" font-size="24">Documents in the index</text>
+  </g>
+  <g font-size="26" font-weight="700">
+    <text x="106" y="44" fill="#ffbf5b">Whole context with stale history</text>
+    <text x="746" y="44" text-anchor="end" fill="#f3f8fc">Both 20/20</text>
+    <text x="720" y="220" text-anchor="end" fill="#59ebc2">Retrieved evidence</text>
+  </g>
+  <polyline points="106,70 170,70 234,70 298,70 362,70 426,70 490,70 554,70 618,70 682,70 746,70" fill="none" stroke="#ffbf5b" stroke-width="5" stroke-dasharray="14 9"/>
+  <circle cx="106" cy="70" r="8" fill="#ffbf5b"/>
+  <polyline points="106,250 170,232 234,214 298,196 362,178 426,160 490,142 554,124 618,106 682,88 746,70" fill="none" stroke="#59ebc2" stroke-width="5"/>
+  <circle cx="746" cy="70" r="11" fill="#101923" stroke="#ffbf5b" stroke-width="4"/>
+  <g fill="#59ebc2" stroke="#101923" stroke-width="2">
+    <circle cx="106" cy="250" r="6"/>
+<circle cx="170" cy="232" r="6"/>
+<circle cx="234" cy="214" r="6"/>
+<circle cx="298" cy="196" r="6"/>
+<circle cx="362" cy="178" r="6"/>
+<circle cx="426" cy="160" r="6"/>
+<circle cx="490" cy="142" r="6"/>
+<circle cx="554" cy="124" r="6"/>
+<circle cx="618" cy="106" r="6"/>
+<circle cx="682" cy="88" r="6"/>
+<circle cx="746" cy="70" r="6"/>
+  </g>
+</g>
+</svg>
