@@ -1,4 +1,69 @@
 const trials = {
+  "outcomes": [
+    {
+      "resolved": 18,
+      "reopened": 0,
+      "refunded": 0,
+      "unresolved": 1,
+      "unknown": 1,
+      "reported": 19,
+      "total": 20
+    },
+    {
+      "resolved": 15,
+      "reopened": 3,
+      "refunded": 0,
+      "unresolved": 1,
+      "unknown": 1,
+      "reported": 19,
+      "total": 20
+    },
+    {
+      "resolved": 14,
+      "reopened": 3,
+      "refunded": 0,
+      "unresolved": 1,
+      "unknown": 2,
+      "reported": 19,
+      "total": 20
+    },
+    {
+      "resolved": 14,
+      "reopened": 3,
+      "refunded": 0,
+      "unresolved": 1,
+      "unknown": 2,
+      "reported": 19,
+      "total": 20
+    },
+    {
+      "resolved": 12,
+      "reopened": 3,
+      "refunded": 2,
+      "unresolved": 1,
+      "unknown": 2,
+      "reported": 19,
+      "total": 20
+    },
+    {
+      "resolved": 12,
+      "reopened": 3,
+      "refunded": 2,
+      "unresolved": 1,
+      "unknown": 2,
+      "reported": 19,
+      "total": 20
+    },
+    {
+      "resolved": 12,
+      "reopened": 3,
+      "refunded": 2,
+      "unresolved": 1,
+      "unknown": 2,
+      "reported": 19,
+      "total": 20
+    }
+  ],
   "scores": {
     "fresh": [
       [

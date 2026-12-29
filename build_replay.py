@@ -10,6 +10,7 @@ from empty_index_eval.experiments import support_trials
 from empty_index_eval.retries import audit_retries
 from empty_index_eval.policy import RULES, replay_policy, support_example
 from empty_index_eval.trace import run_bounded
+from empty_index_eval.outcomes import outcome_example, audit_outcomes
 from fixtures import SCHEDULE
 from sqlite_demo import measure, retrieve
 
@@ -78,7 +79,23 @@ def snapshots():
             run.calls,
             sum(t["cost_units"] for t in run.trace["attempts"]),
         ]
+    outcomes = []
+    for days in range(1, 8):
+        result = audit_outcomes(outcome_example() | {"horizon_hours": 24 * days})
+        counts = result["breakdown"]
+        outcomes.append(
+            {
+                key: counts[key]
+                for key in ("resolved", "reopened", "refunded", "unresolved")
+            }
+            | {
+                "unknown": result["unknown"],
+                "reported": result["automated_success"],
+                "total": result["planned"],
+            }
+        )
     return {
+        "outcomes": outcomes,
         "scores": scores,
         "cases": cases,
         "retry": batch,

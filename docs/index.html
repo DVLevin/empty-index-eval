@@ -14,9 +14,9 @@
       content="https://dvlevin.github.io/empty-index-eval/cover.png"
     />
     <link rel="icon" href="mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="style.css?v=030" />
-    <script defer src="trials.js?v=030"></script>
-    <script defer src="replay.js?v=030"></script>
+    <link rel="stylesheet" href="style.css?v=040" />
+    <script defer src="trials.js?v=040"></script>
+    <script defer src="replay.js?v=040"></script>
   </head>
   <body>
     <header class="wrap">
@@ -39,8 +39,8 @@
             Search found nothing. The grader still gave 20/20. Try clearing the
             chat, or
             <a href="#decision"
-              >compare four ways to handle a customer decision</a
-            >.
+              >compare four decision rules</a
+            >. Then <a href="#outcomes">check which fixes lasted</a>.
           </p>
           <div class="control">
             <label for="size">Documents in the index</label
@@ -336,6 +336,32 @@
               </div>
             </dl>
           </div>
+        </div>
+      </section>
+      <section class="wrap research followup" aria-labelledby="outcome-title" id="outcomes">
+        <div>
+          <span class="kicker">Fictional support desk &nbsp; / &nbsp; 20 tickets</span>
+          <h2 id="outcome-title">Did the fix last?</h2>
+          <p>Automation marked 19 tickets successful. A week later, three had reopened and two customers had received a refund. How many tickets can we count as resolved?</p>
+          <div class="control">
+            <label for="days">Required follow-up</label>
+            <output id="days-label" for="days">7 days</output>
+            <input id="days" type="range" min="1" max="7" step="1" value="7" />
+          </div>
+          <a class="guide" href="https://github.com/DVLevin/empty-index-eval/blob/main/OUTCOMES.md">Audit your own outcomes ↗</a>
+        </div>
+        <div class="ledger" aria-live="polite" aria-atomic="true">
+          <div class="ledger-key">Reported success <strong id="reported">19/20 · 95%</strong></div>
+          <div class="ledger-bar" id="reported-bar" aria-hidden="true"></div>
+          <div class="ledger-key">Verified fixes <strong id="verified">12/20 · 60%</strong></div>
+          <div class="ledger-bar" id="verified-bar" aria-hidden="true"></div>
+          <dl>
+            <div><dt>Reopened</dt><dd id="out-reopened">3</dd></div>
+            <div><dt>Refunded</dt><dd id="out-refunded">2</dd></div>
+            <div><dt>Unresolved</dt><dd id="out-unresolved">1</dd></div>
+            <div><dt>Unknown</dt><dd id="out-unknown">2</dd></div>
+          </dl>
+          <small id="out-caption">One record is missing. One ticket has only two days of follow-up. Both stay in the total.</small>
         </div>
       </section>
       <section class="wrap research" aria-labelledby="judge-heading" id="judge">

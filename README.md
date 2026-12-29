@@ -10,9 +10,30 @@ Empty Index Eval is a Python library and command line tool for testing automated
 
 [**Try the decision exercise**](https://dvlevin.github.io/empty-index-eval/#decision) · [Watch the 52-second film](https://dvlevin.github.io/empty-index-eval/#film) · [Run a ten-minute team review](ADOPTION.md)
 
+## Did the fix last?
+
+An assistant reports **19/20** successful tickets. By day seven, the records verify **12/20**. Even if both unknown cases turn out well, the best possible result is 14. [Move the follow-up window in the interactive demo](https://dvlevin.github.io/empty-index-eval/#outcomes) or [replay the fictional support ledger](OUTCOMES.md).
+
+**Already have a grader?** [Test it on two cases](SUITE.md) with one Python callback or a JSON file. [See how retrieval credit, exact wording and citation counts can each mislead a team](FIELD_CASES.md).
+
 ## [Case study · Search found nothing. The test still scored 15/20.](CASE_STUDY.md)
 
 In an offline test with zero simulated search hits, two related evaluation scripts scored 15/20, above the 14-point threshold for a limited rollout. We removed the question from the output heading and both scores fell to **0/20**. A valid result still earned **20/20**. [Reproduce the failure offline](examples/query_echo.py) with a fictional trail guide collection.
+
+## Can the right answer hide a broken memory?
+
+A booking assistant correctly says the room is free even after two search index entries have been swapped. A parts assistant names the right owner using an expired source. Both would pass an answer-only test. These fictional examples let you change one step and see exactly where the evidence breaks.
+
+Run these checks after [installation](README.md#install) or from a source checkout.
+
+```sh
+python3 -m empty_index_eval memory --example | python3 -m empty_index_eval memory -
+python3 -m empty_index_eval graph --example | python3 -m empty_index_eval graph -
+python3 -m empty_index_eval memory --challenge
+python3 -m empty_index_eval graph --challenge
+```
+
+[Audit a memory write through the final answer](MEMORY.md) or [verify a multi-step answer against a graph](GRAPH.md). The challenges test the graders on **33 memory cases and 25 graph cases**. To assess your own assistant, capture its actual trace and compare it with a separately reviewed reference.
 
 ## A real export with a misleading perfect score
 
@@ -29,12 +50,12 @@ We assigned one unit per call, ten per review and 100 per automatic mistake. Hum
 
 ## Install
 
-Use a virtual environment and the [GitHub release](https://github.com/DVLevin/empty-index-eval/releases/tag/v0.3.0). In a checkout you can install with `python3 -m pip install .` instead.
+Use a virtual environment and the [GitHub release](https://github.com/DVLevin/empty-index-eval/releases/tag/v0.4.0). In a checkout you can install with `python3 -m pip install .` instead.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install https://github.com/DVLevin/empty-index-eval/releases/download/v0.3.0/empty_index_eval-0.3.0-py3-none-any.whl
+python3 -m pip install https://github.com/DVLevin/empty-index-eval/releases/download/v0.4.0/empty_index_eval-0.4.0-py3-none-any.whl
 empty-index-eval --version
 empty-index-eval challenge
 ```
@@ -53,6 +74,9 @@ Expect **exit 1**. The first automatic decision is wrong. Two cases need a human
 
 | What you have | What to run | What to look for |
 | --- | --- | --- |
+| Your own grading function or boolean verdicts | [Run a fixed suite](SUITE.md) | False accepts, false rejects and missing observations |
+| A support ledger | [Check outcomes](OUTCOMES.md) | Reopened cases, refunds and incomplete follow-up |
+| A memory trace or graph path | [Check a memory](MEMORY.md) or [verify a chain](GRAPH.md) | Misplaced vectors, unsupported facts and expired edges |
 | A decision under review | [Replay the policy](POLICY.md) | Wrong automatic decisions, missing evidence, review capacity, cost |
 | A Promptfoo JSON export | [Import binary decisions](PROMPTFOO.md) | Assertions that pass while the outcome is wrong |
 | Saved judge verdicts | [Bind results to the run](BINDING.md) | Stale files, changed cases, different judge or rubric |

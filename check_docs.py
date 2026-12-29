@@ -47,6 +47,18 @@ def main():
         rule = data["policies"][name]["rules"]["agree2"]
         assert (rule["wrong"], rule["review"]) == pair
     assert "782 of 4,796" in text
+    assert [r["resolved"] for r in data["outcomes"]] == [18, 15, 14, 14, 12, 12, 12]
+    for row in data["outcomes"]:
+        assert row["reported"] == 19
+        assert (
+            sum(
+                row[k]
+                for k in ("resolved", "reopened", "refunded", "unresolved", "unknown")
+            )
+            == row["total"]
+            == 20
+        )
+    assert "12/20 · 60%" in text
     links = [(SITE, link) for link in parser.links]
     for doc in ROOT.glob("*.md"):
         for link in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):

@@ -43,6 +43,12 @@ jobs:
           empty-index-eval plan --mode pair
           empty-index-eval --version
           empty-index-eval challenge
+          empty-index-eval memory --challenge
+          empty-index-eval graph --challenge
+          empty-index-eval outcomes --challenge
+          echo '{"plan":{"good":true,"bad":false},"verdicts":{"good":true,"bad":false}}' | empty-index-eval suite -
+          empty-index-eval memory --example | empty-index-eval memory -
+          empty-index-eval graph --example | empty-index-eval graph -
           empty-index-eval example --history reviews | empty-index-eval policy - --max-reviews 3
           sample="$GITHUB_WORKSPACE/examples/promptfoo"
           status=0

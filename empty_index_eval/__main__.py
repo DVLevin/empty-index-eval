@@ -65,6 +65,10 @@ def _arguments(argv):
     )
     subs = parser.add_subparsers(dest="action", required=True)
     for name, purpose in (
+        ("graph", "Check the evidence chain for a graph answer"),
+        ("memory", "Check a memory trace from write through answer"),
+        ("outcomes", "Compare reported success with independent receipts"),
+        ("suite", "Audit a fixed plan against recorded boolean verdicts"),
         ("demo", "Verify the controls against known synthetic faults"),
         ("challenge", "Show how shallow graders passed the original checks"),
         ("example", "Print a synthetic policy input for local replay"),
@@ -115,7 +119,18 @@ def _arguments(argv):
                 action="store_true",
                 help="Include 1-based position in the plan and decision outcome",
             )
-        if name not in ("demo", "plan", "example", "challenge"):
+        if name in ("graph", "memory", "outcomes"):
+            inputs = sub.add_mutually_exclusive_group(required=True)
+            inputs.add_argument(
+                "--example", action="store_true", help="Print fictional input JSON"
+            )
+            inputs.add_argument(
+                "--challenge", action="store_true", help="Run the grader controls"
+            )
+            inputs.add_argument(
+                "file", nargs="?", help="UTF-8 JSON file or - for stdin"
+            )
+        elif name not in ("demo", "plan", "example", "challenge"):
             sub.add_argument("file", help="UTF-8 JSON file or - for stdin")
         if name not in ("plan", "example"):
             sub.add_argument(
@@ -198,7 +213,89 @@ def _policy(args, batch):
     return code
 
 
+def _evidence(args):
+    from .memory import audit_memory, memory_challenge, memory_example
+    from .graph import grade_chain, graph_controls, graph_example
+
+    graph = args.action == "graph"
+    if args.example:
+        print(json.dumps(graph_example() if graph else memory_example(), indent=2))
+        return 0
+    if args.challenge:
+        if graph:
+            rows = graph_controls()
+            passed = sum(row["passed"] for row in rows)
+            report = dict(
+                synthetic=True,
+                reproduced=bool(rows) and passed == len(rows),
+                passed=passed,
+                total=len(rows),
+                cases=rows,
+            )
+        else:
+            report = memory_challenge()
+        ok = report["reproduced"]
+        summary = f"{report['passed']}/{report['total']} fictional controls matched expectations"
+    else:
+        data = _load(args.file)
+        key = "answer" if graph else "trace"
+        if not isinstance(data, dict) or set(data) != {"case", key}:
+            raise ValueError(f"Expected exactly case and {key}.")
+        report = (grade_chain if graph else audit_memory)(data["case"], data[key])
+        ok = report["passed"]
+        summary = (
+            report["reason"]
+            if graph
+            else ", ".join(report["failures"]) or "All stages matched"
+        )
+    code = 0 if ok else 1
+    if args.json:
+        print(json.dumps(dict(report, audit=args.action, exit_code=code)))
+    else:
+        print(("PASS" if ok else "FAIL"), args.action, "·", summary)
+    return code
+
+
+def _checks(args):
+    if args.action == "suite":
+        from .suite import audit_verdicts
+
+        result = audit_verdicts(_load(args.file, decimals=True))
+        summary = (
+            f"{result['matched']}/{result['total']} matched · "
+            f"{result['false_accept']} false accepts, {result['false_reject']} false rejects · "
+            f"{result['missing']} missing, {result['unknown']} unknown, {result['error']} errors"
+        )
+    else:
+        from .outcomes import audit_outcomes, outcome_challenge, outcome_example
+
+        if args.example:
+            print(json.dumps(outcome_example(), indent=2))
+            return 0
+        if args.challenge:
+            result = outcome_challenge()
+            result["status"] = "pass" if result["reproduced"] else "fail"
+            summary = f"{result['passed']}/{result['total']} fictional controls matched expectations"
+        else:
+            result = audit_outcomes(_load(args.file))
+            summary = (
+                f"{result['automated_success']}/{result['planned']} reported · "
+                f"{result['verified_success']}/{result['planned']} verified · "
+                f"{result['known_failure']} failed, {result['unknown']} unknown"
+            )
+    code = {"pass": 0, "fail": 1, "inconclusive": 2}[result["status"]]
+    if args.json:
+        print(json.dumps(dict(result, audit=args.action, exit_code=code)))
+    else:
+        print(result["status"].upper(), args.action, "·", summary)
+    return code
+
+
 def _run(args):
+    if args.action in ("suite", "outcomes"):
+        return _checks(args)
+    if args.action in ("memory", "graph"):
+        return _evidence(args)
     if args.action == "example":
         print(json.dumps(support_example(args.history), indent=2))
         return 0

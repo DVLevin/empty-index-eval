@@ -252,3 +252,26 @@ function decisions() {
 byId("history-choice").addEventListener("change", decisions);
 byId("mistake").addEventListener("input", decisions);
 decisions();
+
+function followUp() {
+  const days = Number(byId("days").value);
+  const row = trials.outcomes[days - 1];
+  byId("days-label").textContent = days + (days === 1 ? " day" : " days");
+  for (const [id, value] of [["reported", row.reported], ["verified", row.resolved]]) {
+    byId(id).textContent = value + "/" + row.total + " · " + Math.round(100 * value / row.total) + "%";
+    const blocks = Array.from({length: row.total}, (_, n) => {
+      const item = document.createElement("span");
+      if (n < value) item.className = "filled";
+      return item;
+    });
+    byId(id + "-bar").replaceChildren(...blocks);
+  }
+  for (const label of ["reopened", "refunded", "unresolved", "unknown"]) {
+    byId("out-" + label).textContent = row[label];
+  }
+  byId("out-caption").textContent = row.unknown === 1
+    ? "One record is missing. It stays in the total. A short window can miss later reversals."
+    : "One record is missing. One ticket has only two days of follow-up. Both stay in the total.";
+}
+byId("days").addEventListener("input", followUp);
+followUp();
