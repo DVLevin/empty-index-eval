@@ -1,14 +1,18 @@
-"""Offline controls for automated graders. See the project README for schemas."""
+"""Offline controls for AI graders and decisions. See the project README for schemas."""
 
 import argparse
 import json
+import math
 import sys
 from dataclasses import asdict
 from pathlib import Path
 
+from . import __version__
+from .binding import bound_plan, score_bound
 from .experiments import experiments
-from .judges import judge_plan, score_judge
-from .retries import audit_retries
+from .judges import CASES, judge_plan, score_judge
+from .policy import RULES, Costs, replay_policy, support_example
+from .retries import retry_report
 from .trace import audit_trace
 
 LIMIT = 8 * 1024 * 1024
@@ -25,105 +29,240 @@ def _invalid(token):
     raise ValueError("Unexpected numeric constant")
 
 
-def _load(source):
-    if source == "-":
-        raw = sys.stdin.buffer.read(LIMIT + 1)
-    else:
-        with Path(source).open("rb") as stream:
-            raw = stream.read(LIMIT + 1)
-    if len(raw) > LIMIT:
-        raise ValueError("Expected at most 8 MiB")
-    return json.loads(
-        raw.decode("utf-8"),
-        object_pairs_hook=_unique,
-        parse_constant=_invalid,
-        parse_float=_invalid,
-    )
+def _finite(token):
+    number = float(token)
+    if not math.isfinite(number):
+        raise ValueError("Nonfinite number")
+    return number
 
 
-def main(argv=None):
+def _load(source, *, decimals=False):
+    try:
+        if source == "-":
+            raw = sys.stdin.buffer.read(LIMIT + 1)
+        else:
+            with Path(source).open("rb") as stream:
+                raw = stream.read(LIMIT + 1)
+        if len(raw) > LIMIT:
+            raise ValueError("Expected at most 8 MiB")
+        return json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=_unique,
+            parse_constant=_invalid,
+            parse_float=_finite if decimals else _invalid,
+        )
+    except (OSError, ValueError, RecursionError, OverflowError):
+        numbers = "finite" if decimals else "integer"
+        raise ValueError(
+            f"Use readable UTF-8 JSON up to 8 MiB with unique keys and {numbers} numbers."
+        ) from None
+
+
+def _arguments(argv):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     subs = parser.add_subparsers(dest="action", required=True)
     for name, purpose in (
         ("demo", "Verify the controls against known synthetic faults"),
+        ("challenge", "Show how shallow graders passed the original checks"),
+        ("example", "Print a synthetic policy input for local replay"),
         ("plan", "Export blind judge inputs as JSON"),
         ("judge", "Check the verdicts for a plan"),
         ("retries", "Check planned cases against repeated trial results"),
         ("trace", "Check an ordered log against its run limits"),
+        ("policy", "Replay a binary rule against independently labeled decisions"),
+        ("promptfoo", "Replay decisions in a planned Promptfoo JSON export"),
     ):
         sub = subs.add_parser(name, help=purpose)
+        if name == "example":
+            sub.add_argument(
+                "--history", choices=("pilot", "errors", "reviews"), default="pilot"
+            )
         if name in ("judge", "plan"):
             sub.add_argument("--mode", choices=("all", "single", "pair"), default="all")
-        if name not in ("demo", "plan"):
-            sub.add_argument("file", help="UTF-8 JSON file or - for stdin")
-        if name != "plan":
+            sub.add_argument("--case", choices=tuple(CASES), default="returns")
             sub.add_argument(
-                "--json", action="store_true", help="Print aggregate JSON diagnostics"
+                "--bind",
+                metavar="META",
+                help="Run metadata JSON. Required for additional cases.",
             )
-    args = parser.parse_args(argv)
-    if args.action == "plan":
+        if name == "promptfoo":
+            sub.add_argument(
+                "--plan", required=True, help="Predeclared Promptfoo plan JSON"
+            )
+        if name in ("policy", "promptfoo"):
+            sub.add_argument(
+                "--rule", choices=RULES, default="agree2", help="Use agree2 by default"
+            )
+            sub.add_argument(
+                "--costs",
+                nargs=3,
+                type=int,
+                metavar=("CALL", "REVIEW", "MISTAKE"),
+                help="Hypothetical integer unit costs",
+            )
+            sub.add_argument(
+                "--max-wrong",
+                type=int,
+                default=0,
+                help="Wrong automatic decisions allowed (default 0)",
+            )
+            sub.add_argument("--max-reviews", type=int, help="Optional review capacity")
+            sub.add_argument(
+                "--rows",
+                action="store_true",
+                help="Include 1-based position in the plan and decision outcome",
+            )
+        if name not in ("demo", "plan", "example", "challenge"):
+            sub.add_argument("file", help="UTF-8 JSON file or - for stdin")
+        if name not in ("plan", "example"):
+            sub.add_argument(
+                "--json", action="store_true", help="Print structured JSON diagnostics"
+            )
+    return parser.parse_args(argv)
+
+
+def _self_test(args):
+    rows = experiments()
+    ok = sum(row.matched for row in rows)
+    if args.json:
         print(
             json.dumps(
-                {k: asdict(v) for k, v in judge_plan(mode=args.mode).items()}, indent=2
+                {"synthetic": True, "matched": ok, "cases": [asdict(r) for r in rows]}
             )
         )
+    else:
+        print("Synthetic self-test. A match means the control behaved as expected.")
+        for row in rows:
+            print(
+                f"{'OK' if row.matched else 'MISS':4} {row.name:32} {row.expected_key} = {row.observed_status}"
+            )
+        print(
+            f"{ok}/{len(rows)} expected responses. Your own grader has yet to be tested."
+        )
+    return 0 if ok == len(rows) else 1
+
+
+def _policy(args, batch):
+    result = replay_policy(
+        batch,
+        args.rule,
+        costs=Costs(*args.costs) if args.costs else None,
+        max_wrong=args.max_wrong,
+        max_reviews=args.max_reviews,
+        include_rows=args.rows,
+    )
+    code = {"fail": 1, "inconclusive": 2, "pass": 0}[result["status"]]
+    if args.json:
+        print(json.dumps(dict(audit=args.action, exit_code=code, **result)))
+    else:
+        print(
+            f"{result['status'].upper()}  {args.rule} on {result['cases']} planned cases"
+        )
+        print(
+            f"Automatic decisions  {result['correct']} correct, {result['wrong']} wrong"
+        )
+        print(f"Human reviews        {result['review']} requested, outcomes unknown")
+        print(f"Missing evidence     {result['missing']} cases")
+        print(
+            f"Votes observed       {result['observed_votes']}/{result['requested_slots']} required slots"
+        )
+        capacity = "unlimited" if args.max_reviews is None else str(args.max_reviews)
+        print(
+            f"Limits               at most {args.max_wrong} wrong, review capacity {capacity}"
+        )
+        if args.costs:
+            breakdown = result["modeled_cost"]
+            print(
+                "Modeled cost         "
+                + (
+                    f"{breakdown['total']} units (calls {breakdown['calls']} + reviews {breakdown['reviews']} + mistakes {breakdown['mistakes']})"
+                    if breakdown
+                    else "unknown until missing votes are supplied"
+                )
+            )
+        for reason in result["reasons"]:
+            print(
+                "  "
+                + {
+                    "wrong_limit": "Wrong automatic decisions exceed the limit.",
+                    "review_limit": "Human reviews exceed capacity.",
+                    "missing_votes": "Collect the missing votes before comparing totals.",
+                    "no_automatic_decisions": "No automatic decisions were observed.",
+                }[reason]
+            )
+        for row in result.get("rows", []):
+            print(f"  Plan row {row['row']}  {row['outcome']}  ({row['slots']} slots)")
+    return code
+
+
+def _run(args):
+    if args.action == "example":
+        print(json.dumps(support_example(args.history), indent=2))
         return 0
     if args.action == "demo":
-        rows = experiments()
-        ok = sum(row.matched for row in rows)
-        if args.json:
-            print(
-                json.dumps(
-                    {
-                        "synthetic": True,
-                        "matched": ok,
-                        "cases": [asdict(r) for r in rows],
-                    }
-                )
-            )
-        else:
-            print("Synthetic self-test. A match means the control behaved as expected.")
-            for row in rows:
-                print(
-                    f"{'OK' if row.matched else 'MISS':4} {row.name:32} {row.expected_key} = {row.observed_status}"
-                )
-            print(
-                f"{ok}/{len(rows)} expected responses. Your own grader has yet to be tested."
-            )
-        return 0 if ok == len(rows) else 1
+        return _self_test(args)
+    if args.action == "challenge":
+        from .challenge import demonstrate
 
-    try:
-        data = _load(args.file)
-    except (OSError, ValueError, RecursionError):
-        print(
-            "Input error. Use one readable UTF-8 JSON value up to 8 MiB with unique keys and integer numbers.",
-            file=sys.stderr,
+        return demonstrate(args.json)
+
+    if sum(getattr(args, key, None) == "-" for key in ("file", "bind", "plan")) > 1:
+        raise ValueError("Use stdin for at most one input.")
+    if args.action in ("plan", "judge"):
+        if args.case != "returns" and args.bind is None:
+            raise ValueError(
+                "Supply --bind META for additional cases to avoid mixing verdicts."
+            )
+        case = CASES[args.case]
+        if args.bind is not None:
+            meta = _load(args.bind)
+        if args.action == "plan":
+            plan = (
+                bound_plan(meta, case, mode=args.mode)
+                if args.bind is not None
+                else {k: asdict(v) for k, v in judge_plan(case, mode=args.mode).items()}
+            )
+            print(json.dumps(plan, indent=2))
+            return 0
+
+    data = _load(args.file, decimals=args.action == "promptfoo")
+    extra = {}
+    if args.action == "promptfoo":
+        from .promptfoo import import_promptfoo
+
+        return _policy(args, import_promptfoo(_load(args.plan), data))
+    if args.action == "policy":
+        return _policy(args, data)
+    if args.action == "judge":
+        checks = (
+            score_bound(data, meta, case, mode=args.mode)
+            if args.bind is not None
+            else score_judge(data, mode=args.mode)
         )
-        return 2
-    try:
-        if args.action == "judge":
-            checks = score_judge(data, mode=args.mode)
-        elif args.action == "retries":
-            checks = audit_retries(data)
-        else:
-            checks = audit_trace(data)
-    except ValueError as exc:
-        print(f"Invalid {args.action} input. {exc}", file=sys.stderr)
-        return 2
-
+        extra["bound"] = args.bind is not None
+    elif args.action == "retries":
+        checks, extra["counts"] = retry_report(data)
+    else:
+        checks = audit_trace(data)
     statuses = {check.status for check in checks}
     code = 1 if "fail" in statuses else 2 if "inconclusive" in statuses else 0
     if args.json:
         print(
             json.dumps(
-                {
-                    "audit": args.action,
-                    "exit_code": code,
-                    "checks": [asdict(c) for c in checks],
-                }
+                dict(
+                    audit=args.action,
+                    exit_code=code,
+                    checks=[asdict(c) for c in checks],
+                    **extra,
+                )
             )
         )
     else:
+        if args.action == "judge" and args.bind is None:
+            print("Unbound verdicts. Use --bind to detect stale results.")
         for check in checks:
             print(f"{check.status.upper():12} {check.key:21} {check.detail}")
         print(
@@ -134,6 +273,21 @@ def main(argv=None):
             )[code]
         )
     return code
+
+
+def main(argv=None):
+    args = _arguments(argv)
+    try:
+        return _run(args)
+    except ValueError as exc:
+        if getattr(args, "json", False):
+            print(
+                json.dumps(dict(audit=args.action, exit_code=2, error=str(exc))),
+                file=sys.stderr,
+            )
+        else:
+            print(f"Invalid {args.action} input. {exc}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

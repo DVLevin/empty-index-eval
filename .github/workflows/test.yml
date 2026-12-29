@@ -41,3 +41,11 @@ jobs:
           python -I -m empty_index_eval demo
           cd "$RUNNER_TEMP"
           empty-index-eval plan --mode pair
+          empty-index-eval --version
+          empty-index-eval challenge
+          empty-index-eval example --history reviews | empty-index-eval policy - --max-reviews 3
+          sample="$GITHUB_WORKSPACE/examples/promptfoo"
+          status=0
+          empty-index-eval promptfoo --plan "$sample/plan.json" "$sample/export.json" --costs 1 10 100 --json > report.json || status=$?
+          test "$status" = 1
+          python -c 'import json; r=json.load(open("report.json")); assert (r["wrong"], r["review"], r["modeled_cost"]["total"]) == (1, 2, 128)'

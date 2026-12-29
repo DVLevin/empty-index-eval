@@ -4,19 +4,19 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0e1622" />
-    <title>Empty Index Eval · Would your AI test catch a failure?</title>
+    <title>Empty Index Eval · Would you trust the decision?</title>
     <meta
       name="description"
-      content="See how retrying turns 2/4 into 4/4. Test AI judges, agent loops and retrieval with an open-source Python library."
+      content="Your AI passed its evaluation. Would you trust it to make the decision? Compare wrong decisions, human review and cost across four rules."
     />
     <meta
       property="og:image"
       content="https://dvlevin.github.io/empty-index-eval/cover.png"
     />
     <link rel="icon" href="mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="trials.js"></script>
-    <script defer src="replay.js"></script>
+    <link rel="stylesheet" href="style.css?v=030" />
+    <script defer src="trials.js?v=030"></script>
+    <script defer src="replay.js?v=030"></script>
   </head>
   <body>
     <header class="wrap">
@@ -32,12 +32,15 @@
       <section class="wrap experiment" aria-labelledby="headline">
         <div class="hypothesis">
           <h1 id="headline">
-            Search found nothing.<br />The AI test got 20/20.
+            Your AI passed its evaluation. Would you trust it to make the
+            decision?
           </h1>
           <p>
-            Would you launch on that score? Test the grader before you trust it.
-            Start with an empty index, then
-            <a href="#retries">see what retries hide</a>.
+            Search found nothing. The grader still gave 20/20. Try clearing the
+            chat, or
+            <a href="#decision"
+              >compare four ways to handle a customer decision</a
+            >.
           </p>
           <div class="control">
             <label for="size">Documents in the index</label
@@ -178,6 +181,105 @@
               </p>
             </div>
           </div>
+          <section id="decision" aria-labelledby="decision-heading">
+            <h3 id="decision-heading">Who catches the wrong decision?</h3>
+            <p class="decision-intro">
+              All four tasks passed at least once. A customer only gets one
+              decision. Pick a set of votes and compare what happens under each
+              rule.
+            </p>
+            <div class="decision-grid">
+              <div>
+                <label for="history-choice"
+                  >Three batches, identical scores</label
+                >
+                <select id="history-choice">
+                  <option value="pilot">Original pilot</option>
+                  <option value="errors">Same mistakes twice</option>
+                  <option value="reviews">More split votes</option>
+                </select>
+                <div class="vote-heading">
+                  <span>Task</span><span>Votes in order</span>
+                </div>
+                <p id="vote-log"></p>
+                <label for="mistake"
+                  >Cost of one mistake
+                  <output id="mistake-units" for="mistake"
+                    >100 units</output
+                  ></label
+                >
+                <input
+                  id="mistake"
+                  type="range"
+                  min="0"
+                  max="200"
+                  value="100"
+                  step="1"
+                />
+                <small
+                  >Each call costs one unit. Each human review costs ten. These
+                  are illustrative costs. Human outcomes remain unknown.</small
+                >
+              </div>
+              <div class="outcomes">
+                <table>
+                  <caption>
+                    Decisions on the same four tasks
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Rule</th>
+                      <th scope="col">Outcomes</th>
+                      <th scope="col">Calls</th>
+                      <th scope="col">Cost</th>
+                    </tr>
+                  </thead>
+                  <tbody id="decision-rows"></tbody>
+                </table>
+                <div class="key">
+                  <span><b class="good">✓</b> Correct</span
+                  ><span><b class="wrong">×</b> Wrong</span
+                  ><span><b class="review">?</b> Review</span>
+                </div>
+                <p id="decision-note" aria-live="polite" aria-atomic="true"></p>
+              </div>
+            </div>
+            <noscript
+              >In the pilot, acting when two votes agree makes one wrong
+              automatic decision and sends two tasks to a person. A majority of
+              three makes two wrong decisions and sends none for
+              review.</noscript
+            >
+            <details>
+              <summary>How the four rules work</summary>
+              <p>
+                Use the first vote alone. Or take two and ask a person if they
+                split. A majority of three always pays for all three votes. A
+                tiebreak calls for a third vote only on a split. The last two
+                rules produce the same winner for fixed binary votes.
+              </p>
+              <p>
+                Outcomes run left to right in task order. Each vote either
+                agrees with a separate answer key or disagrees. Demo data comes
+                from
+                <a
+                  href="https://github.com/DVLevin/empty-index-eval/blob/main/build_replay.py"
+                  >the Python library</a
+                >. If later calls change the prompt or act on a customer
+                account, test the revised workflow separately.
+              </p>
+            </details>
+            <p class="comparison">
+              <a
+                href="https://github.com/DVLevin/empty-index-eval/blob/main/POLICY.md"
+                >Replay your decisions in Python ↗</a
+              >
+              <a
+                href="https://github.com/DVLevin/empty-index-eval/blob/main/PROMPTFOO.md"
+                >Import a Promptfoo run ↗</a
+              >
+            </p>
+          </section>
           <div class="loop" id="loop">
             <div>
               <h3>What if the judge keeps checking?</h3>
@@ -250,6 +352,15 @@
             href="https://github.com/DVLevin/empty-index-eval/blob/main/REPLAY.md"
             >Reproduce the counts ↗</a
           >
+          <p>
+            In a separate sample, a rule using only model identities agreed with
+            people 461 times out of 529. The recorded judge matched them 481
+            times.
+            <a
+              href="https://github.com/DVLevin/empty-index-eval/blob/main/BASELINE.md"
+              >Compare the two methods</a
+            >.
+          </p>
         </div>
         <div>
           <div class="stat">
@@ -298,8 +409,12 @@
                 <option value="empty">Nothing · fresh chat</option>
                 <option value="empty-stale">Nothing · answer in chat</option>
                 <option value="decoy">Unapproved draft</option>
+                <option value="decoy-stale">Draft · answer in chat</option>
                 <option value="outdated" selected>
                   Approved ID · old revision
+                </option>
+                <option value="outdated-stale">
+                  Old revision · answer in chat
                 </option>
                 <option value="correct">Current policy</option>
                 <option value="correct-stale">
@@ -418,16 +533,17 @@
         class="wrap setup"
         aria-labelledby="cli-heading"
       >
-        <h2 id="cli-heading">Would your grader catch it?</h2>
+        <h2 id="cli-heading">How we fooled our own test.</h2>
         <p>
-          Install the
+          A rule that ignored the question passed all 11 original checks. When a
+          wrong answer copied the reference with 31 days instead of 30, the rule
+          chose it in all four comparisons.
           <a href="https://github.com/DVLevin/empty-index-eval#install"
-            >Python library</a
-          >, then run this offline self-test. It checks deliberately broken
-          examples. Your own judge stays disconnected until you supply its
-          decisions.
+            >Install the Python library</a
+          >
+          and reproduce this failure offline.
         </p>
-        <code>python3 -m empty_index_eval demo</code>
+        <code>python3 -m empty_index_eval challenge</code>
         <a
           class="guide"
           href="https://github.com/DVLevin/empty-index-eval/blob/main/JUDGES.md"

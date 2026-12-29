@@ -1,0 +1,15 @@
+{
+  "run_id": "policy-v1",
+  "provider": {"id": "echo", "label": ""},
+  "prompt_id": "e268c82c22f78f3b1937ee265d82abf9de239aa2fd0b7a113e28274d77c6f108",
+  "attempts": 3,
+  "positive": "REFUND",
+  "negative": "DENY",
+  "label_source": "Fictional 30-day, single-refund policy in PROMPTFOO.md",
+  "planned": {
+    "eligible": true,
+    "late": false,
+    "duplicate": false,
+    "unopened": true
+  }
+}

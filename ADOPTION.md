@@ -6,8 +6,9 @@
 
 1. **Ask for predictions.** Give the room a fictional four-case pilot. The headline says all four passed. Ask the business owner and engineering lead what they think that means.
 2. **Change one reporting rule.** [Switch from any success to first try to every try](https://dvlevin.github.io/empty-index-eval/#retries). The same twelve judgments yield 4/4, 2/4 and 1/4. The judge was being compared with a reviewer. No count establishes customer resolution.
-3. **Choose the fallback.** [Stop the repeated lookup](https://dvlevin.github.io/empty-index-eval/#loop). Ask a team lead to teach a new colleague who takes the case and what independent record would allow approval.
-4. **Agree on the next release test.** Engineering adds one confirmed success, one convincing mistake and one missing receipt to an isolated test. A reviewer labels each before the run. Log all attempts and compare with those labels.
+3. **Budget the consequences.** [Replay the decision](https://dvlevin.github.io/empty-index-eval/#decision). The first two refund votes agree on a mistake. Decide how much a mistaken decision costs and how many reviews the team can handle. Change the batch while keeping the headline scores fixed.
+4. **Choose the fallback.** [Stop the repeated lookup](https://dvlevin.github.io/empty-index-eval/#loop). Ask a team lead to teach a new colleague who takes the case and what independent record would allow approval.
+5. **Agree on the next release test.** Engineering adds one confirmed success, one convincing mistake and one missing receipt to an isolated test. A reviewer labels each before the run. Log all attempts and compare with those labels.
 
 | Role | Decision to own | What to bring to the next review |
 | --- | --- | --- |
@@ -20,6 +21,13 @@
 For the same time period, add model and tool costs across **all** attempts, paid review time, correction work and any allocated operating costs. Divide once by independently confirmed resolutions. When none are confirmed, report the spend and zero resolutions. A cost per resolution is undefined. Compare the same task mix and quality standard with the existing process. Track first-contact resolution and time to resolution separately.
 
 **Possible decision record.** “We kept refund approval with the support lead. The agent can draft replies. Before the next review, engineering will test an absent receipt and a confirmed receipt. Operations will sample the outcomes and record staff minutes.” This example describes a fictional pilot.
+
+## Give the next hour to someone new
+
+- **First 10 minutes** — Run the [installed challenge](README.md#install). Ask a colleague to explain why an 11/11 result could still hide a mistake.
+- **Next 15 minutes** — Reproduce the [Promptfoo import](PROMPTFOO.md). Locate the first wrongly denied refund, then change the cost of a mistake and the available review capacity.
+- **Next 25 minutes** — Choose one reversible decision. Agree on a small redacted case set, labels, three attempts and a fallback. Run a private [policy replay](POLICY.md). Compare with the result your existing report gives. If no suitable data is available, record the missing evidence.
+- **Last 10 minutes** — Ask the new colleague to rerun the test unassisted. Record the minutes, the decision that changed, who can fix it and what evidence would reverse it. Compare with the simplest script or tool the team already uses. If it reveals nothing new or takes longer to maintain, keep this as a workshop exercise.
 
 ## If the issue is search
 

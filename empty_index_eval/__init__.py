@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Literal
 
+__version__ = "0.3.0"
+
 __all__ = ["Check", "Trial", "assert_retrieval", "audit"]
 
 
@@ -47,13 +49,16 @@ def audit(
     *,
     full_score: float,
     check_revision: bool = False,
+    cross_history: bool = False,
 ) -> list[Check]:
-    """Run five checks on a deterministic fixture with one trusted source.
+    """Run five to eight checks on a fixture with one trusted source.
 
     For each trial, measure must reset state, seed the requested conditions,
     run the pipeline and return its score. Scores must match exactly. Only
     the trusted source should earn full_score, which must be finite and positive.
-    Set check_revision to add a sixth check against an older revision.
+    Set check_revision to include an older revision. Set cross_history to
+    test every selected source with both fresh and stale chat. The latter
+    adds one call for the decoy and one for the older revision if enabled.
     """
     if not isfinite(full_score) or full_score <= 0:
         raise ValueError("full_score must be finite and positive")
@@ -72,6 +77,18 @@ def audit(
         cases.append(
             (Trial("outdated", False), 0, "Verify the returned source revision.")
         )
+    if cross_history:
+        cases.append(
+            (Trial("decoy", True), 0, "Check whether a draft unlocks credit from chat.")
+        )
+        if check_revision:
+            cases.append(
+                (
+                    Trial("outdated", True),
+                    0,
+                    "Check whether an old revision unlocks credit from chat.",
+                )
+            )
     return [
         Check(trial, measure(trial), expected, hint) for trial, expected, hint in cases
     ]
@@ -82,9 +99,15 @@ def assert_retrieval(
     *,
     full_score: float,
     check_revision: bool = False,
+    cross_history: bool = False,
 ) -> None:
     """Run audit and raise a single AssertionError listing every failed check."""
-    checks = audit(measure, full_score=full_score, check_revision=check_revision)
+    checks = audit(
+        measure,
+        full_score=full_score,
+        check_revision=check_revision,
+        cross_history=cross_history,
+    )
     failures = [str(check) for check in checks if not check.passed]
     if failures:
         summary = f"{len(failures)} of {len(checks)} retrieval checks failed"

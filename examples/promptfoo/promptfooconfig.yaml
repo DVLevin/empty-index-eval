@@ -1,0 +1,22 @@
+# Fictional return decisions. Every reply has the right shape.
+description: Returns desk, three saved votes per request
+providers: [echo]
+prompts:
+  - "{{vote}}"
+defaultTest:
+  assert:
+    - type: regex
+      value: "^(REFUND|DENY)$"
+tests:
+  - vars: {run_id: policy-v1, case_id: eligible, attempt: 1, vote: DENY}
+  - vars: {run_id: policy-v1, case_id: eligible, attempt: 2, vote: DENY}
+  - vars: {run_id: policy-v1, case_id: eligible, attempt: 3, vote: REFUND}
+  - vars: {run_id: policy-v1, case_id: late, attempt: 1, vote: DENY}
+  - vars: {run_id: policy-v1, case_id: late, attempt: 2, vote: REFUND}
+  - vars: {run_id: policy-v1, case_id: late, attempt: 3, vote: REFUND}
+  - vars: {run_id: policy-v1, case_id: duplicate, attempt: 1, vote: REFUND}
+  - vars: {run_id: policy-v1, case_id: duplicate, attempt: 2, vote: DENY}
+  - vars: {run_id: policy-v1, case_id: duplicate, attempt: 3, vote: DENY}
+  - vars: {run_id: policy-v1, case_id: unopened, attempt: 1, vote: REFUND}
+  - vars: {run_id: policy-v1, case_id: unopened, attempt: 2, vote: REFUND}
+  - vars: {run_id: policy-v1, case_id: unopened, attempt: 3, vote: REFUND}

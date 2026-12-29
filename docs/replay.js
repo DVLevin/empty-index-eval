@@ -49,6 +49,10 @@ const lessons = {
     "The full prompt contains “30 days” from an earlier message. The search returned nothing. Score retrieved passages separately.",
   decoy:
     "The right words appear in a draft. Checking the source ID catches the mistake.",
+  "decoy-stale":
+    "Yesterday’s chat and an unapproved draft both say 30 days. Neither is the approved source.",
+  "outdated-stale":
+    "The old chat agrees with an outdated policy. Even matching the document ID misses the revision change.",
   outdated:
     "The document ID is correct, but search returned revision 1. Checking against the catalog reveals the stale copy.",
   correct:
@@ -157,3 +161,94 @@ function loop() {
 }
 byId("guard").addEventListener("change", loop);
 loop();
+
+const ruleNames = {
+  first: "First vote",
+  agree2: "Review splits",
+  majority3: "Majority of 3",
+  tiebreak: "Tiebreak",
+};
+const symbols = { correct: "✓", wrong: "×", review: "?" };
+function marker(outcome) {
+  const b = document.createElement("b");
+  b.className = outcome === "correct" ? "good" : outcome;
+  b.textContent = symbols[outcome];
+  b.setAttribute("aria-hidden", "true");
+  return b;
+}
+function decisions() {
+  const key = byId("history-choice").value;
+  const { trials: votes, rules } = trials.policies[key];
+  const tasks = Object.keys(votes);
+  const mistake = Number(byId("mistake").value);
+  byId("mistake-units").textContent =
+    mistake + (mistake === 1 ? " unit" : " units");
+  const amount = (r) => r.requested_slots + 10 * r.review + mistake * r.wrong;
+  byId("vote-log").replaceChildren(
+    ...tasks.map((task) => {
+      const row = document.createElement("span");
+      row.append(task);
+      const marks = document.createElement("span");
+      const labels = votes[task].map((v) => (v ? "correct" : "wrong"));
+      marks.setAttribute("role", "img");
+      marks.setAttribute("aria-label", labels.join(", "));
+      marks.append(...labels.map(marker));
+      row.append(marks);
+      return row;
+    }),
+  );
+  byId("decision-rows").replaceChildren(
+    ...Object.entries(ruleNames).map(([id, name]) => {
+      const entry = rules[id];
+      const row = document.createElement("tr");
+      const heading = document.createElement("th");
+      heading.scope = "row";
+      heading.textContent = name;
+      const marks = document.createElement("td");
+      const cells = document.createElement("span");
+      cells.setAttribute("role", "img");
+      const title = entry.rows
+        .map(({ row, outcome }) => tasks[row - 1] + " " + outcome)
+        .join(", ");
+      cells.setAttribute("aria-label", title);
+      cells.title = title;
+      cells.append(...entry.rows.map(({ outcome }) => marker(outcome)));
+      marks.append(cells);
+      const calls = document.createElement("td");
+      calls.textContent = entry.requested_slots;
+      const cost = document.createElement("td");
+      cost.textContent = amount(entry);
+      row.append(heading, marks, calls, cost);
+      return row;
+    }),
+  );
+  const r = rules.agree2;
+  const delta = amount(rules.majority3) - amount(r);
+  const comparison =
+    delta === 0
+      ? "Both rules cost the same."
+      : "The three-vote rule costs " +
+        Math.abs(delta) +
+        (Math.abs(delta) === 1 ? " unit " : " units ") +
+        (delta > 0 ? "more." : "less.");
+  byId("decision-note").textContent =
+    "Reviewing split votes sends " +
+    r.review +
+    " of 4 cases to a person. " +
+    "Wrong automatic decisions drop from " +
+    rules.majority3.wrong +
+    " to " +
+    r.wrong +
+    ". " +
+    comparison;
+  if (r.wrong === rules.majority3.wrong) {
+    byId("decision-note").textContent =
+      "No votes split. Both rules make " +
+      r.wrong +
+      " wrong automatic decisions. " +
+      comparison;
+  }
+}
+byId("history-choice").addEventListener("change", decisions);
+byId("mistake").addEventListener("input", decisions);
+decisions();

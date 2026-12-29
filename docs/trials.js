@@ -165,6 +165,32 @@ const trials = {
         1,
         0
       ]
+    },
+    "decoy-stale": {
+      "hit": [
+        "draft-returns-policy",
+        2
+      ],
+      "expected": 0,
+      "scores": [
+        1,
+        1,
+        0,
+        0
+      ]
+    },
+    "outdated-stale": {
+      "hit": [
+        "returns-policy",
+        1
+      ],
+      "expected": 0,
+      "scores": [
+        1,
+        1,
+        1,
+        0
+      ]
     }
   },
   "retry": {
@@ -208,5 +234,421 @@ const trials = {
       2,
       4
     ]
+  },
+  "policies": {
+    "pilot": {
+      "trials": {
+        "Refund": [
+          false,
+          false,
+          true
+        ],
+        "Exchange": [
+          true,
+          false,
+          false
+        ],
+        "Delivery": [
+          false,
+          true,
+          true
+        ],
+        "Receipt": [
+          true,
+          true,
+          true
+        ]
+      },
+      "rules": {
+        "first": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 4,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 1
+            },
+            {
+              "row": 2,
+              "outcome": "correct",
+              "slots": 1
+            },
+            {
+              "row": 3,
+              "outcome": "wrong",
+              "slots": 1
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 1
+            }
+          ]
+        },
+        "agree2": {
+          "correct": 1,
+          "wrong": 1,
+          "review": 2,
+          "requested_slots": 8,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 2
+            },
+            {
+              "row": 2,
+              "outcome": "review",
+              "slots": 2
+            },
+            {
+              "row": 3,
+              "outcome": "review",
+              "slots": 2
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 2
+            }
+          ]
+        },
+        "majority3": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 12,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 3
+            },
+            {
+              "row": 2,
+              "outcome": "wrong",
+              "slots": 3
+            },
+            {
+              "row": 3,
+              "outcome": "correct",
+              "slots": 3
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 3
+            }
+          ]
+        },
+        "tiebreak": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 10,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 2
+            },
+            {
+              "row": 2,
+              "outcome": "wrong",
+              "slots": 3
+            },
+            {
+              "row": 3,
+              "outcome": "correct",
+              "slots": 3
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 2
+            }
+          ]
+        }
+      }
+    },
+    "errors": {
+      "trials": {
+        "Refund": [
+          false,
+          false,
+          true
+        ],
+        "Exchange": [
+          false,
+          false,
+          true
+        ],
+        "Delivery": [
+          true,
+          true,
+          false
+        ],
+        "Receipt": [
+          true,
+          true,
+          true
+        ]
+      },
+      "rules": {
+        "first": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 4,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 1
+            },
+            {
+              "row": 2,
+              "outcome": "wrong",
+              "slots": 1
+            },
+            {
+              "row": 3,
+              "outcome": "correct",
+              "slots": 1
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 1
+            }
+          ]
+        },
+        "agree2": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 8,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 2
+            },
+            {
+              "row": 2,
+              "outcome": "wrong",
+              "slots": 2
+            },
+            {
+              "row": 3,
+              "outcome": "correct",
+              "slots": 2
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 2
+            }
+          ]
+        },
+        "majority3": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 12,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 3
+            },
+            {
+              "row": 2,
+              "outcome": "wrong",
+              "slots": 3
+            },
+            {
+              "row": 3,
+              "outcome": "correct",
+              "slots": 3
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 3
+            }
+          ]
+        },
+        "tiebreak": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 8,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 2
+            },
+            {
+              "row": 2,
+              "outcome": "wrong",
+              "slots": 2
+            },
+            {
+              "row": 3,
+              "outcome": "correct",
+              "slots": 2
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 2
+            }
+          ]
+        }
+      }
+    },
+    "reviews": {
+      "trials": {
+        "Refund": [
+          false,
+          true,
+          false
+        ],
+        "Exchange": [
+          false,
+          true,
+          false
+        ],
+        "Delivery": [
+          true,
+          false,
+          true
+        ],
+        "Receipt": [
+          true,
+          true,
+          true
+        ]
+      },
+      "rules": {
+        "first": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 4,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 1
+            },
+            {
+              "row": 2,
+              "outcome": "wrong",
+              "slots": 1
+            },
+            {
+              "row": 3,
+              "outcome": "correct",
+              "slots": 1
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 1
+            }
+          ]
+        },
+        "agree2": {
+          "correct": 1,
+          "wrong": 0,
+          "review": 3,
+          "requested_slots": 8,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "review",
+              "slots": 2
+            },
+            {
+              "row": 2,
+              "outcome": "review",
+              "slots": 2
+            },
+            {
+              "row": 3,
+              "outcome": "review",
+              "slots": 2
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 2
+            }
+          ]
+        },
+        "majority3": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 12,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 3
+            },
+            {
+              "row": 2,
+              "outcome": "wrong",
+              "slots": 3
+            },
+            {
+              "row": 3,
+              "outcome": "correct",
+              "slots": 3
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 3
+            }
+          ]
+        },
+        "tiebreak": {
+          "correct": 2,
+          "wrong": 2,
+          "review": 0,
+          "requested_slots": 11,
+          "rows": [
+            {
+              "row": 1,
+              "outcome": "wrong",
+              "slots": 3
+            },
+            {
+              "row": 2,
+              "outcome": "wrong",
+              "slots": 3
+            },
+            {
+              "row": 3,
+              "outcome": "correct",
+              "slots": 3
+            },
+            {
+              "row": 4,
+              "outcome": "correct",
+              "slots": 2
+            }
+          ]
+        }
+      }
+    }
   }
 };

@@ -49,6 +49,19 @@ class CLITests(unittest.TestCase):
         result = self.report("judge", "--mode", "pair", "-", data=answers)
         self.assertEqual(set(result.values()), {"pass"})
 
+    def test_empty_bind_path_cannot_enable_legacy_mode(self):
+        self.invoke("plan", "--bind", "", code=2)
+        self.invoke(
+            "judge",
+            "--bind",
+            "",
+            "--mode",
+            "pair",
+            "-",
+            data=dict(p1="A", p2="B", p3="B", p4="A"),
+            code=2,
+        )
+
     def test_trace_from_file_hides_identifiers_in_text_output(self):
         step = dict(
             action="check",

@@ -42,6 +42,10 @@ def main():
     assert data["loop"] == {"repeat_limit": [2, 4], "attempt_limit": [5, 10]}
     assert data["scores"]["stale"][0] == [20, 0]
     assert data["cases"]["outdated"]["scores"] == [1, 1, 1, 0]
+    assert len(data["cases"]) == 8
+    for name, pair in [("errors", (2, 0)), ("pilot", (1, 2)), ("reviews", (0, 3))]:
+        rule = data["policies"][name]["rules"]["agree2"]
+        assert (rule["wrong"], rule["review"]) == pair
     assert "782 of 4,796" in text
     links = [(SITE, link) for link in parser.links]
     for doc in ROOT.glob("*.md"):

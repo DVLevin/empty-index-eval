@@ -120,3 +120,28 @@ Supply both `max_cost_units` and a positive integer `reserve_units` to enable bu
 Use **`result.ok and result.stop_reason == "accept"`** before acting on an approval. A valid rejection can also have `ok=True`. The `checks` tuple reports the offline audit of `result.trace`. Budgeted runs retain `reserve_units` for replay. Read `result.trace` to get a fresh copy. Editing an exported copy leaves the original evidence and checks unchanged. Keep the stop reason alongside the trace because it can explain why an unfinished run stopped. The trace contains your identifiers and should stay private.
 
 Step exceptions and other invalid records propagate without retry. Log individual calls in the adapter if you need evidence after an exception. The runner cannot interrupt a hung call, prevent internal retries or control work launched in the background. Set timeouts, retry limits and hard spending limits in the underlying client too.
+
+## Audit the adapter boundary
+
+A function may report one lookup while its client silently retries five times. Likewise, a callback can return `verified=True` after reading only a prediction. A clean trace cannot establish that either field is true.
+
+1. For a test run, disable automatic retries in the underlying client. Count outgoing requests at the client transport. Compare request IDs and charges with the provider's usage record under the same run ID.
+2. Before allowing an acceptance, have a separate verifier read the underlying business record. For a refund, check the transaction reference and final state. A pending observation stays unverified. Keep sensitive records outside the shared report.
+3. Exercise an intentionally misreporting adapter offline. The counter below records five simulated requests. The callback claims success without a receipt. In your own test, provide a confirmed receipt, a pending one and a missing one.
+
+```python
+from empty_index_eval.trace import run_bounded
+
+calls = []
+def lookup(attempt):
+    for _ in range(5):  # five simulated requests inside one callback
+        calls.append("pending")
+    return dict(action="lookup", input_id="refund", observation_id="pending",
+                decision="accept", verified=True, cost_units=1)
+
+run = run_bounded(lookup, max_attempts=1, max_identical=1, max_cost_units=1, reserve_units=1)
+assert run.ok and run.calls == 1
+assert len(calls) == 5  # the separate counter reveals the discrepancy
+```
+
+This deliberately false claim passes the trace check. Reject the integration when the independent counter or receipt disagrees. A real request limit belongs at the point where work is dispatched.

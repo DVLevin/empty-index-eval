@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "empty-index-eval"
-version = "0.2.0"
-description = "Test automated judges, retrieval graders and agent retries with controlled failures."
+version = "0.3.0"
+description = "Test AI graders and replay the cost, errors and human workload of automated decisions."
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]

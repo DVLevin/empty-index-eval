@@ -65,3 +65,7 @@ for check in audit_retries(batch):
 The middle two checks describe the same disagreement from two angles. Count it once when prioritizing fixes. Missing evidence prevents every check from passing until the record is complete. An observed violation still fails. A range such as `1-2/2` means at least one of two planned cases met the rule and the other is unresolved.
 
 Results summarize the supplied trials. A small sample cannot establish a future success rate, infer the cause of variation or prove that the plan included every production case. Agree on a representative evaluation set and release criteria before acting on the counts.
+
+## Inspect the counts directly
+
+With `--json`, the `counts` object gives `cases`, `runs`, `mixed`, `passed`, `failed` and `missing`. The `first`, `any` and `every` fields hold inclusive [lower, upper] counts of cases, equal when fully known. In Python, `checks, counts = retry_report(batch)` from `empty_index_eval.retries` returns the same values. Use [policy replay](POLICY.md) for the actual votes and the decision a customer would receive.

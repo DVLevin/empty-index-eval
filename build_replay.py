@@ -8,6 +8,7 @@ from demo import score_run
 from empty_index_eval import audit
 from empty_index_eval.experiments import support_trials
 from empty_index_eval.retries import audit_retries
+from empty_index_eval.policy import RULES, replay_policy, support_example
 from empty_index_eval.trace import run_bounded
 from fixtures import SCHEDULE
 from sqlite_demo import measure, retrieve
@@ -23,7 +24,10 @@ def snapshots():
     cases = {}
     for rule in ("Full context", "Hit text only", "Trusted source", "Current revision"):
         for check in audit(
-            lambda t: measure(t, rule), full_score=1, check_revision=True
+            lambda t: measure(t, rule),
+            full_score=1,
+            check_revision=True,
+            cross_history=True,
         ):
             trial = check.trial
             hit = retrieve(trial)
@@ -40,6 +44,23 @@ def snapshots():
 
     batch = support_trials()
     summary = next(c.detail for c in audit_retries(batch) if c.key == "retry_masking")
+    policies = {}
+    for key in ("pilot", "errors", "reviews"):
+        example = support_example(key)
+        correctness = {
+            case: [v == expected for v in example["votes"][case]]
+            for case, expected in example["planned"].items()
+        }
+        assert audit_retries(batch | {"results": correctness}) == audit_retries(batch)
+        if key == "pilot":
+            assert batch["results"] == correctness
+        policies[key] = {"trials": correctness, "rules": {}}
+        for rule in RULES:
+            result = replay_policy(example, rule, include_rows=True)
+            policies[key]["rules"][rule] = {
+                k: result[k]
+                for k in ("correct", "wrong", "review", "requested_slots", "rows")
+            }
     loop = {}
     for allowed in (5, 1):
         run = run_bounded(
@@ -63,6 +84,7 @@ def snapshots():
         "retry": batch,
         "summary": summary,
         "loop": loop,
+        "policies": policies,
     }
 
 

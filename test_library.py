@@ -47,6 +47,47 @@ class LibraryTests(unittest.TestCase):
         self.assertIn("1 of 6", str(raised.exception))
         self.assertIn("outdated index, fresh history", str(raised.exception))
 
+    def test_cross_history_checks_each_selected_combination_once(self):
+        for revisions in (False, True):
+            seen = []
+            sources = ["empty", "decoy", "correct"]
+            if revisions:
+                sources.append("outdated")
+
+            def measure(trial):
+                seen.append(trial)
+                return 5 if trial.source == "correct" else 0
+
+            checks = audit(
+                measure, full_score=5, check_revision=revisions, cross_history=True
+            )
+            self.assertCountEqual(
+                seen, [Trial(s, h) for s in sources for h in (False, True)]
+            )
+            self.assertEqual([c.trial for c in checks], seen)
+            self.assertTrue(all(c.passed for c in checks))
+
+    def test_assertion_finds_credit_from_chat_after_a_bad_hit(self):
+        def stale_fallback(trial):
+            return int(
+                trial.source == "correct"
+                or (trial.stale_history and trial.source != "empty")
+            )
+
+        assert_retrieval(stale_fallback, full_score=1, check_revision=True)
+        for revisions, count in ((False, "1 of 6"), (True, "2 of 8")):
+            with self.assertRaises(AssertionError) as raised:
+                assert_retrieval(
+                    stale_fallback,
+                    full_score=1,
+                    check_revision=revisions,
+                    cross_history=True,
+                )
+            detail = str(raised.exception)
+            self.assertIn(count, detail)
+            self.assertIn("decoy index, stale history", detail)
+            self.assertEqual("outdated index, stale history" in detail, revisions)
+
     def test_assertion_lists_both_leaks_and_omits_passes(self):
         def leaky(trial):
             return 2 if trial.stale_history or trial.source != "empty" else 0

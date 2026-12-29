@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
-__all__ = ["RetryCheck", "audit_retries"]
+__all__ = ["RetryCheck", "audit_retries", "retry_report"]
 
 
 @dataclass(frozen=True)
@@ -22,6 +22,11 @@ def audit_retries(batch: dict) -> list[RetryCheck]:
     trailing slots and explicit nulls are unknown. See RETRIES.md for examples.
     Malformed inputs raise ValueError without echoing submitted values.
     """
+    return retry_report(batch)[0]
+
+
+def retry_report(batch: dict) -> tuple[list[RetryCheck], dict]:
+    """Return checks plus numeric [lower, upper] counts across the planned cases."""
     if not isinstance(batch, dict) or batch.keys() != {"planned", "runs", "results"}:
         raise ValueError("Expected exactly planned, runs and results")
     planned, runs, results = batch["planned"], batch["runs"], batch["results"]
@@ -76,7 +81,7 @@ def audit_retries(batch: dict) -> list[RetryCheck]:
             return RetryCheck(key, "fail", detail)
         return RetryCheck(key, "inconclusive" if missing else "pass", detail)
 
-    return [
+    checks = [
         check(
             "coverage",
             False,
@@ -96,3 +101,14 @@ def audit_retries(batch: dict) -> list[RetryCheck]:
             f"Met expectations in {passed}/{total} trials. Failed {failed}, unknown {missing}.",
         ),
     ]
+    return checks, dict(
+        cases=cases,
+        runs=runs,
+        passed=passed,
+        failed=failed,
+        missing=missing,
+        mixed=mixed,
+        first=[first, first + first_unknown],
+        any=[any_pass, any_possible],
+        every=[every_pass, every_possible],
+    )

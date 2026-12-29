@@ -51,6 +51,27 @@ FAIL  outdated index, fresh history 1 (expected 0)  Verify the returned source r
 
 Use [the adapter guide](ADOPTION.md#connect-your-scorer) for the trial contract, isolation rules and failure handling. The library only needs a numeric score. Documents and prompts stay in your test pipeline.
 
+## Can old chat rescue a bad search result?
+
+One faulty scorer requires a search hit before it reads the chat. It passes the empty-index check, even with stale history. It rejects the draft and outdated policy in a fresh conversation. Yet if either document turns up in a conversation containing the answer, this scorer awards full credit.
+
+Run `python3 -m unittest -v test_harder.HarderRetrievalTests` from the checkout to reproduce the failure with SQLite. The faulty scorer passes **6/6** original checks and **6/8** expanded checks. The current-revision scorer passes **8/8**.
+
+To test every selected source with and without old chat, add `cross_history=True` to `audit` or `assert_retrieval`.
+
+```python
+assert_retrieval(score, full_score=1, check_revision=True, cross_history=True)
+```
+
+| check_revision | cross_history | Calls | Extra trials beyond the original five |
+| --- | --- | ---: | --- |
+| False | False | 5 | None |
+| True | False | 6 | Old revision with fresh chat |
+| False | True | 6 | Draft with stale chat |
+| True | True | 8 | Old revision with fresh chat, draft and old revision with stale chat |
+
+Both extra stale-history trials expect zero. Start each trial with a clean index and a separate session. Seed the prior answer only when `trial.stale_history` is true. Record how the grader reached its score before treating a failure as evidence of a particular cause.
+
 ## How this fits existing evaluations
 
 - **Already using Ragas?** The [reproducible comparison](COMPARISON.md) shows why the same ID precision metric gives different results when you include revision numbers. Keep your metric and probe its inputs.

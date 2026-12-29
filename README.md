@@ -2,45 +2,72 @@
 
 [![Evaluation controls](https://github.com/DVLevin/empty-index-eval/actions/workflows/test.yml/badge.svg)](https://github.com/DVLevin/empty-index-eval/actions/workflows/test.yml) · Python 3.10+ · Zero runtime dependencies · [Apache 2.0](LICENSE)
 
-**Would your AI test still pass if the system broke?** My retrieval test scored 20/20 with an empty index. The grader found every answer in old messages.
+**Your AI passed its evaluation. Would you trust it to make the decision?**
 
-I built Empty Index Eval so another team could find that kind of mistake before a rollout. Give it a grader, a set of verdicts or a log from an agent. It checks where a good score can hide a failure and shows which evidence to inspect.
+A customer qualifies for a refund. The system says **deny, deny, refund**. All three replies pass the format check. A dashboard counts a success because the third reply is right. A policy that acts when two votes agree has already turned the customer away.
 
-[**Try the browser demo**](https://dvlevin.github.io/empty-index-eval/) · [Watch the 52-second film](https://dvlevin.github.io/empty-index-eval/#film) · [Explore ten failure hypotheses](RESEARCH.md)
+Empty Index Eval is a Python library and command line tool for testing automated graders and replaying decisions. Give it a judge, saved votes or an agent log. Find the wrong approvals, rejected valid requests and handoffs hidden in a score.
 
-[![Ten documents disappear from the search index. The original score stays at 20/20.](docs/preview.gif)](https://dvlevin.github.io/empty-index-eval/)
+[**Try the decision exercise**](https://dvlevin.github.io/empty-index-eval/#decision) · [Watch the 52-second film](https://dvlevin.github.io/empty-index-eval/#film) · [Run a ten-minute team review](ADOPTION.md)
 
-## A decision that changes without changing the model
+## A real export with a misleading perfect score
 
-A fictional support team asks an AI judge to review four cases three times each. A pass means the judge agrees with the human reviewer. Look at the same twelve decisions three ways.
+We used Promptfoo's local Echo provider to replay twelve fictional responses. **12/12** passed the format assertion. A separate returns policy gives us the expected decisions. Here is what each rule would do with the same four requests.
 
-| Reporting rule | Cases passing | What you can say |
-| --- | ---: | --- |
-| Pick any successful try | **4/4** | It got each case right at least once. |
-| Use the first try | **2/4** | It got half right on the first attempt. |
-| Require every try to pass | **1/4** | One case was consistently right. |
+| Rule | Calls | Wrong automatic decisions | Human reviews | Modeled cost |
+| --- | ---: | ---: | ---: | ---: |
+| Use the first vote | 4 | 2 | 0 | 204 |
+| Act on two matching votes, review splits | 8 | 1 | 2 | 128 |
+| Always take three votes | 12 | 2 | 0 | 212 |
+| Ask for a third vote only on splits | 10 | 2 | 0 | 210 |
 
-[Change the rule yourself](https://dvlevin.github.io/empty-index-eval/#retries). Before expanding the pilot, a business owner needs the cost per resolved case, including repeat calls and staff time. A team lead needs to know when a person should take over. An engineer needs a failing example they can reproduce and a stop rule they can test. [Run that review together](ADOPTION.md).
+We assigned one unit per call, ten per review and 100 per automatic mistake. Human outcomes remain unknown. [Change the assumptions](https://dvlevin.github.io/empty-index-eval/#decision) or [replay the actual export](PROMPTFOO.md). The example tests the decision process using synthetic replies. It measures no live model.
 
 ## Install
 
-In a virtual environment, install the [GitHub release](https://github.com/DVLevin/empty-index-eval/releases/tag/v0.2.0). From a clone, `python3 -m pip install .` works too.
+Use a virtual environment and the [GitHub release](https://github.com/DVLevin/empty-index-eval/releases/tag/v0.3.0). In a checkout you can install with `python3 -m pip install .` instead.
 
 ```sh
-python3 -m pip install https://github.com/DVLevin/empty-index-eval/releases/download/v0.2.0/empty_index_eval-0.2.0-py3-none-any.whl
-python3 -m empty_index_eval demo
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install https://github.com/DVLevin/empty-index-eval/releases/download/v0.3.0/empty_index_eval-0.3.0-py3-none-any.whl
+empty-index-eval --version
+empty-index-eval challenge
 ```
 
-The self-test checks 15 deliberate faults, two incomplete records and three clean baselines. It uses no API key or network. A successful self-test means the controls behaved as expected on these fixtures. To test your system, choose a path below.
+The challenge runs locally. Expect three counterexamples, including a grader that passes 11 checks while ignoring the question. The original `empty-index-eval demo` still checks 15 deliberate faults, two incomplete records and three clean baselines.
+
+**Try a decision that should fail.** The installed example uses the same pattern of correct and incorrect votes as the export. No downloads or account needed after installation.
+
+```sh
+empty-index-eval example | empty-index-eval policy - --rule agree2 --costs 1 10 100 --rows
+```
+
+Expect **exit 1**. The first automatic decision is wrong. Two cases need a human and the fourth is correct. The modeled total is 128 units. [Replace the synthetic votes with yours](POLICY.md).
 
 ## Test your own evaluation
 
 | What you have | What to run | What to look for |
 | --- | --- | --- |
-| A grader that accepts or compares answers | [Python adapter or JSON plan](JUDGES.md) | Wrong units, negations, position changes, inconsistent votes, longer wrong answers |
-| Repeated trials with reviewed labels | [`empty-index-eval retries runs.json`](RETRIES.md) | Best-of-three reporting, failures dropped from the denominator |
-| A judge or agent that keeps working | [`empty-index-eval trace run.json`](TRACE.md) | Repeated actions, premature approvals, steps after a decision and cost overruns |
-| A search or RAG pipeline | [`audit` and `assert_retrieval`](RETRIEVAL.md) | Chat leakage, empty results, drafts, stale revisions and false rejections |
+| A decision under review | [Replay the policy](POLICY.md) | Wrong automatic decisions, missing evidence, review capacity, cost |
+| A Promptfoo JSON export | [Import binary decisions](PROMPTFOO.md) | Assertions that pass while the outcome is wrong |
+| Saved judge verdicts | [Bind results to the run](BINDING.md) | Stale files, changed cases, different judge or rubric |
+| A grader that accepts or compares answers | [Use the harder judge cases](JUDGES.md) | Near-copies with one wrong fact, rating cues, strict cutoffs, position changes |
+| Repeated trials with reviewed labels | [Audit retries](RETRIES.md) | Best-of-three reporting, failures dropped from the denominator |
+| A judge or agent that keeps working | [Check a trace](TRACE.md) | Repeated actions, premature approvals, steps after a decision and cost overruns |
+| A search or RAG pipeline | [Test retrieval](RETRIEVAL.md) | Chat leakage combined with a draft or an old revision |
+
+## How we fooled our own checks
+
+My original retrieval test scored 20/20 with an empty index. The grader found every answer in old messages. I built this library so other teams could try breaking their own tests before rollout. Then we applied the same idea to the library.
+
+[![Ten documents disappear from the search index. The original score stays at 20/20.](docs/preview.gif)](https://dvlevin.github.io/empty-index-eval/)
+
+- A word matcher passed **11/11** checks on one question. It chose a near-copy of the reference with the wrong number **4/4** times. [Reproduce the mistake](JUDGES.md).
+- A grader needed a search hit but trusted old chat after any hit. It passed **6/6** checks. Two extra combinations exposed both failures. [Cross each source with stale chat](RETRIEVAL.md).
+- **144 different trial histories** produced identical retry summaries. The policy that escalates split votes could make zero to two wrong automatic decisions on those histories. [Run the enumeration](POLICY.md).
+
+These are deliberate counterexamples. A passing control tells you what was tested. Keep fresh, independently reviewed cases in reserve.
 
 **Try a judge that always picks the first answer.** This command intentionally exits 1. The candidates changed places, so A now refers to the other answer.
 
@@ -67,9 +94,13 @@ The runner controls calls to your function. Set timeouts and internal retry limi
 
 ### Use in CI
 
-The three file commands read one UTF-8 JSON object up to 8 MiB from a file or `-` for standard input. Add `--json` for structured results. Exit **0** means all selected checks passed, **1** means an observed failure, and **2** means invalid input or incomplete evidence without a known failure. Check individual results even when a failure takes precedence. Parse errors go to standard error. Keep your own data outside the checkout.
+Each input accepts a UTF-8 JSON object up to 8 MiB from a file or `-` for standard input. Use stdin for only one input. Add `--json` to an audit command for structured results. Exit **0** means all selected checks passed, **1** means an observed failure, and **2** means invalid input or incomplete evidence without a known failure. Check individual results even when a failure takes precedence. With `--json`, input errors go to standard error as JSON. Argument parsing errors use the CLI help format. Keep your own data outside the checkout.
+
+The original `returns` case still accepts unbound verdicts for compatibility. Use `--bind` for stored evidence. Additional CLI cases require it. Extra judge calls and retrieval combinations are opt-in.
 
 ## What happened on published judgments?
+
+[On another public dataset](BASELINE.md), a judge matched human majorities on 481 of 529 comparisons with a machine winner. A simple rule that knew the model names and the human labels for other questions matched 461. The judge left another 77 eligible comparisons without a clear winner. Compare the baseline and review workload before interpreting the headline percentage.
 
 [We replayed 4,800 recorded MT-Bench pairs](REPLAY.md). With the same answers presented in opposite orders, 413 pairs switched winners and 369 shifted between a winner and a tie. Four pairs contained errors. That leaves **782 changes in 4,796 valid pairs**. This 2023 sample measures disagreement across presentations. It cannot establish why a decision changed or how a current model performs.
 
