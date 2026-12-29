@@ -1,101 +1,84 @@
 # Empty Index Eval
 
-[![Retrieval controls](https://github.com/DVLevin/empty-index-eval/actions/workflows/test.yml/badge.svg)](https://github.com/DVLevin/empty-index-eval/actions/workflows/test.yml) · Python 3.10+ · Zero runtime dependencies · [Apache 2.0](LICENSE)
+[![Evaluation controls](https://github.com/DVLevin/empty-index-eval/actions/workflows/test.yml/badge.svg)](https://github.com/DVLevin/empty-index-eval/actions/workflows/test.yml) · Python 3.10+ · Zero runtime dependencies · [Apache 2.0](LICENSE)
 
-**Would your retrieval test still pass if search returned nothing?** Mine scored 20/20. The grader found every answer in old chat messages.
+**Would your AI test still pass if the system broke?** My retrieval test scored 20/20 with an empty index. The grader found every answer in old messages.
 
-Empty Index Eval is a small Python library for testing the grader itself. Give it one question with a known source and a function that runs your evaluation. It checks whether the scorer can tell a genuine retrieval from a lucky match.
+I built Empty Index Eval so another team could find that kind of mistake before a rollout. Give it a grader, a set of verdicts or a log from an agent. It checks where a good score can hide a failure and shows which evidence to inspect.
 
-[**Try it in your browser**](https://dvlevin.github.io/empty-index-eval/) · [Watch the 52-second film](https://dvlevin.github.io/empty-index-eval/#film) · [Run the team exercise](ADOPTION.md)
+[**Try the browser demo**](https://dvlevin.github.io/empty-index-eval/) · [Watch the 52-second film](https://dvlevin.github.io/empty-index-eval/#film) · [Explore ten failure hypotheses](RESEARCH.md)
 
 [![Ten documents disappear from the search index. The original score stays at 20/20.](docs/preview.gif)](https://dvlevin.github.io/empty-index-eval/)
 
-## When to use it
+## A decision that changes without changing the model
 
-Run these checks when you add conversation memory, change an index, upgrade a scorer or start using document IDs as proof. They work best when a team can name the source that should count. For open-ended questions with several equally valid references, agree on the accepted set first.
+A fictional support team asks an AI judge to review four cases three times each. A pass means the judge agrees with the human reviewer. Look at the same twelve decisions three ways.
 
-A shop says customers have **30 days** to return a jacket. The live policy, an unapproved draft and yesterday's chat all agree. Which one did search actually find?
-
-| Rule used by the grader | Checks passed | What still gets credit by mistake |
+| Reporting rule | Cases passing | What you can say |
 | --- | ---: | --- |
-| Find the words anywhere in the prompt | 3/5 | Chat history and the draft |
-| Look only at the retrieved text | 4/5 | The draft |
-| Require the trusted ID and the words | 5/5 | None of these five cases |
-| Add a sixth case with an older revision of the same ID | 5/6 | The old copy |
-| Require the current revision as well | 6/6 | None of these six cases |
+| Pick any successful try | **4/4** | It got each case right at least once. |
+| Use the first try | **2/4** | It got half right on the first attempt. |
+| Require every try to pass | **1/4** | One case was consistently right. |
 
-These are measured results for a fictional shop in [SQLite FTS5](sqlite_demo.py). All versions contain the same words so each change isolates a source of false credit. Passing the checks does not establish accuracy on customer questions.
-
-## Reproduce the failure
-
-```sh
-git clone https://github.com/DVLevin/empty-index-eval.git
-cd empty-index-eval
-python3 demo.py          # original 20/20 failure, standard library only
-python3 sqlite_demo.py   # shop example, requires SQLite FTS5
-python3 gate.py          # run the corrected grader in CI
-```
-
-Try `python3 gate.py --grader context` to see the broken grader exit with status 1. It reports both the stale chat and a decoy source. [The test suite](test_controls.py) also rejects a grader that always returns zero.
+[Change the rule yourself](https://dvlevin.github.io/empty-index-eval/#retries). Before expanding the pilot, a business owner needs the cost per resolved case, including repeat calls and staff time. A team lead needs to know when a person should take over. An engineer needs a failing example they can reproduce and a stop rule they can test. [Run that review together](ADOPTION.md).
 
 ## Install
 
-In a virtual environment, install from the [GitHub release](https://github.com/DVLevin/empty-index-eval/releases/tag/v0.1.0) or run `python3 -m pip install .` from the clone.
+In a virtual environment, install the [GitHub release](https://github.com/DVLevin/empty-index-eval/releases/tag/v0.2.0). From a clone, `python3 -m pip install .` works too.
 
 ```sh
-python3 -m pip install https://github.com/DVLevin/empty-index-eval/releases/download/v0.1.0/empty_index_eval-0.1.0-py3-none-any.whl
+python3 -m pip install https://github.com/DVLevin/empty-index-eval/releases/download/v0.2.0/empty_index_eval-0.2.0-py3-none-any.whl
+python3 -m empty_index_eval demo
 ```
 
-## Bring it to a pull request
+The self-test checks 15 deliberate faults, two incomplete records and three clean baselines. It uses no API key or network. A successful self-test means the controls behaved as expected on these fixtures. To test your system, choose a path below.
 
-Run this from the repository root. The [example adapter](sqlite_demo.py) creates a fresh index for every trial and scores the retrieved record. Replace its `measure` call with a small adapter around your own test pipeline.
+## Test your own evaluation
+
+| What you have | What to run | What to look for |
+| --- | --- | --- |
+| A grader that accepts or compares answers | [Python adapter or JSON plan](JUDGES.md) | Wrong units, negations, position changes, inconsistent votes, longer wrong answers |
+| Repeated trials with reviewed labels | [`empty-index-eval retries runs.json`](RETRIES.md) | Best-of-three reporting, failures dropped from the denominator |
+| A judge or agent that keeps working | [`empty-index-eval trace run.json`](TRACE.md) | Repeated actions, premature approvals, steps after a decision and cost overruns |
+| A search or RAG pipeline | [`audit` and `assert_retrieval`](RETRIEVAL.md) | Chat leakage, empty results, drafts, stale revisions and false rejections |
+
+**Try a judge that always picks the first answer.** This command intentionally exits 1. The candidates changed places, so A now refers to the other answer.
+
+```sh
+echo '{"p1":"A","p2":"A","p3":"A","p4":"A"}' | python3 -m empty_index_eval judge --mode pair -
+```
+
+Run `python3 -m empty_index_eval plan --mode pair` to see the questions. Send the contents of each row through your judge separately and replace the four verdicts above. For a judge that scores one answer at a time use [single mode](JUDGES.md).
+
+**Put a limit on another call.** The [optional runner](TRACE.md#stop-a-live-loop-between-calls) stops this deliberately repetitive lookup on the second identical observation. The refund is still pending. Hand it off for review.
 
 ```python
-from empty_index_eval import Trial, assert_retrieval
-from sqlite_demo import measure  # example file in the clone
+from empty_index_eval.trace import run_bounded
 
-def score(trial: Trial) -> int:
-    return measure(trial, "Current revision")
+def check_refund(attempt):
+    return dict(action="lookup", input_id="order", observation_id="pending",
+                decision="continue", cost_units=2)
 
-assert_retrieval(score, full_score=1, check_revision=True)
+run = run_bounded(check_refund, max_attempts=5, max_identical=1)
+assert (run.calls, run.stop_reason, run.ok) == (2, "repeat_limit", False)
 ```
 
-Change `"Current revision"` to `"Trusted source"` to reproduce the failure.
+The runner controls calls to your function. Set timeouts and internal retry limits in the function itself. Use the trace audit for completed logs.
 
-```text
-1 of 6 retrieval checks failed
-FAIL  outdated index, fresh history 1 (expected 0)  Verify the returned source revision.
-```
+### Use in CI
 
-Use [the adapter guide](ADOPTION.md#connect-your-scorer) for the trial contract, isolation rules and failure handling. The library only needs a numeric score. Documents and prompts stay in your test pipeline.
+The three file commands read one UTF-8 JSON object up to 8 MiB from a file or `-` for standard input. Add `--json` for structured results. Exit **0** means all selected checks passed, **1** means an observed failure, and **2** means invalid input or incomplete evidence without a known failure. Check individual results even when a failure takes precedence. Parse errors go to standard error. Keep your own data outside the checkout.
 
-## How this fits existing evaluations
+## What happened on published judgments?
 
-- **Already using Ragas?** The [reproducible comparison](COMPARISON.md) shows why the same ID precision metric gives different results when you include revision numbers. Keep your metric and probe its inputs.
-- **Comparing models or ranking quality?** Keep a separate representative benchmark. These controls check whether your evaluation credits the right evidence before you use that benchmark.
+[We replayed 4,800 recorded MT-Bench pairs](REPLAY.md). With the same answers presented in opposite orders, 413 pairs switched winners and 369 shifted between a winner and a tie. Four pairs contained errors. That leaves **782 changes in 4,796 valid pairs**. This 2023 sample measures disagreement across presentations. It cannot establish why a decision changed or how a current model performs.
 
-<details>
-<summary>Explore the original 20/20 experiment and its limits</summary>
+In a separate [Ragas experiment](COMPARISON.md), adding revision numbers helped the same metric detect an obsolete policy. A small input change can matter as much as the choice of grader.
 
-The [synthetic schedule](fixtures.py) has ten fictional planetarium shows. Each room and start time is worth one point. Both graders receive the same search results. The first inspects everything in the prompt. The second requires the expected source and the actual document from the current index.
+## Limits and contributions
 
-![The whole-prompt grade stays at 20/20 as documents are removed. Retrieved evidence falls from 20/20 to zero.](controls.svg)
+These checks are a starting point. Use a held-out sample, independent human review and verified customer outcomes before relying on a benchmark. The CLI works locally. Any external judge you connect through your own Python callback follows that callback's data and billing rules.
 
-With five listings, seven questions return a result and only five return the right one. For example, the query for Blue Comet finds Amber Comet. The evidence score is 10/20. Token matching can still miss negation. This experiment isolates retrieval attribution.
+Found a failure we missed? [Open an issue](https://github.com/DVLevin/empty-index-eval/issues) with a fictional input, expected decision and observed result. Include the smallest failing test you can. Keep real conversations, credentials and client details private.
 
-```sh
-python3 demo.py --json
-python3 -m unittest -v
-python3 plot.py --check
-python3 build_replay.py --check
-```
-
-The [chart](plot.py) and [browser replay](build_replay.py) are generated from offline runs and checked in CI. The browser does not call a model or accept uploads.
-
-</details>
-
-## Contributing
-
-Have a failure these cases miss? Open an [issue](https://github.com/DVLevin/empty-index-eval/issues) with a fictional question, what the retriever returned, the expected score and the observed score. For a pull request, include the smallest example that fails before your fix. Keep real conversations, credentials and customer records private.
-
-Created by Dima Levin. [Apache License 2.0](LICENSE).
+[Build, preview and verify](CONTRIBUTING.md) · [Original retrieval example](RETRIEVAL.md) · Created by Dima Levin

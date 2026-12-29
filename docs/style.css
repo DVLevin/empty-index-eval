@@ -479,3 +479,307 @@ footer span {
   font-weight: 600;
   font-size: 16px;
 }
+
+:root {
+  --pass: #145746;
+  --fail: #943d16;
+  --rule: #b6c0c6;
+  --rhythm: clamp(42px, 6vw, 78px);
+}
+h1 {
+  font-size: clamp(41px, 4vw, 55px);
+}
+#stack {
+  max-height: 270px;
+}
+#size {
+  height: 44px;
+}
+nav a,
+.brand,
+.guide,
+.download,
+summary,
+footer a,
+.comparison a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.kicker {
+  color: var(--slate);
+  font: 600 14px/1.5 var(--mono);
+  display: block;
+  letter-spacing: 0.025em;
+  margin-bottom: 18px;
+}
+#retry-heading {
+  max-width: 23ch;
+}
+#retries label {
+  display: block;
+  margin-top: 24px;
+}
+#reading,
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+#reading {
+  margin-top: 24px;
+  min-height: 110px;
+}
+#reading strong,
+.stat strong {
+  font: 700 clamp(46px, 6.6vw, 82px) / 1 var(--mono);
+  letter-spacing: -0.08em;
+}
+#reading strong {
+  color: var(--pass);
+}
+#retries table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-bottom: 18px;
+}
+#retries caption {
+  text-align: left;
+  font-weight: bold;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+#retries th,
+#retries td {
+  border-block: 1px solid var(--rule);
+  padding: 14px 5px;
+  text-align: center;
+}
+#retries th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+#retries td:last-child {
+  font-weight: 700;
+}
+.ok {
+  color: var(--pass);
+}
+.miss {
+  color: var(--fail);
+}
+.selected {
+  background: #f9dd9e;
+}
+.roles,
+.research {
+  display: grid;
+  grid-template-columns: 0.68fr 1.32fr;
+  gap: 6%;
+  margin-top: 42px;
+  align-items: baseline;
+}
+.roles h3 {
+  font-size: clamp(25px, 2.4vw, 33px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.roles dl {
+  margin: 0;
+}
+.roles dl > div {
+  align-items: baseline;
+  padding: 16px 0;
+}
+.roles dt {
+  flex: 0 0 25%;
+  font-weight: 700;
+}
+.roles dd {
+  color: var(--night);
+  font-weight: 400;
+  text-align: left;
+  flex: 1;
+}
+.research {
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 9%;
+  padding: var(--rhythm) 0;
+  margin-top: 0;
+}
+.research p {
+  color: var(--ice);
+  margin: 24px 0 12px;
+}
+.research .kicker,
+.stat strong {
+  color: var(--amber);
+}
+.research dl > div {
+  border-color: var(--slate);
+}
+.research dd {
+  font: 600 19px var(--mono);
+  color: var(--paper);
+}
+.research small {
+  color: var(--ice);
+}
+.stat {
+  font-size: 20px;
+  margin-bottom: 24px;
+}
+@media (max-width: 860px) {
+  h1 {
+    font-size: clamp(28px, 8.2vw, 48px);
+  }
+  .roles,
+  .research {
+    display: block;
+  }
+  .roles h3,
+  .research > div + div {
+    margin: 22px 0;
+  }
+  .roles dl > div {
+    display: block;
+  }
+  .roles dt {
+    margin-bottom: 6px;
+  }
+  .roles {
+    margin-top: 32px;
+  }
+  #reading,
+  .stat {
+    gap: 16px;
+  }
+  #reading {
+    min-height: 94px;
+  }
+  #stack text {
+    font-size: 40px;
+  }
+}
+@media (max-width: 540px) {
+  #retries th,
+  #retries td {
+    font-size: clamp(12px, 3.55vw, 16px);
+    padding: 12px 2px;
+  }
+  #retries caption {
+    font-size: 17px;
+  }
+  .kicker {
+    font-size: 13px;
+  }
+  .actions {
+    gap: 5px;
+  }
+  .scores {
+    font-size: 14px;
+  }
+  #stack text {
+    font-size: 43px;
+  }
+}
+@media (scripting: none) {
+  .actions,
+  .control,
+  #retries label,
+  #metric,
+  #matrix,
+  table,
+  #scenario,
+  .shopgrid label {
+    display: none;
+  }
+}
+.loop {
+  margin-top: var(--rhythm);
+  padding-block: 40px;
+  border-block: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 9%;
+  align-items: center;
+}
+.loop p,
+.setup p {
+  margin-block: 14px;
+  max-width: 65ch;
+}
+.loop h3 {
+  font-size: clamp(25px, 2.4vw, 33px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+#retries .loop label {
+  display: flex;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 12px;
+}
+#steps {
+  display: flex;
+  gap: 8px;
+  margin-block: 12px;
+}
+#steps span {
+  border: 1px dashed var(--slate);
+  color: var(--slate);
+  padding: 10px 0;
+  flex: 1;
+  text-align: center;
+  border-radius: 4px;
+  font: 600 16px var(--mono);
+}
+#steps span.used {
+  background: var(--slate);
+  color: var(--paper);
+  border-style: solid;
+}
+#calls {
+  font: 600 clamp(21px, 2.1vw, 28px) var(--mono);
+}
+.meter a {
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.setup {
+  border-top: 1px solid var(--slate);
+  padding-block: var(--rhythm);
+}
+.setup code {
+  display: block;
+  font: 600 clamp(15px, 2.1vw, 22px) var(--mono);
+  overflow-wrap: anywhere;
+  color: var(--mint);
+  margin-block: 24px;
+}
+@media (max-width: 860px) {
+  .loop {
+    display: block;
+  }
+  .meter {
+    margin-top: 20px;
+  }
+}
+@media (scripting: none) {
+  #retries .loop label {
+    display: none;
+  }
+}
+
+.shop :focus-visible {
+  outline-color: var(--slate);
+}
+@media (scripting: none) {
+  .interactive {
+    display: none;
+  }
+}

@@ -1,0 +1,74 @@
+"""Check public links and example counts offline. Run from the repository root."""
+
+import re
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from build_replay import snapshots
+
+ROOT = Path(__file__).parent
+SITE = ROOT / "docs"
+REPO = "https://github.com/DVLevin/empty-index-eval/"
+PAGES = "https://dvlevin.github.io/empty-index-eval/"
+
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.ids = set()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if "id" in values:
+            assert values["id"] not in self.ids, values["id"]
+            self.ids.add(values["id"])
+        for attr in ("src", "poster", "href"):
+            if attr in values:
+                link = values[attr]
+                if tag != "a":
+                    assert not urlsplit(link).netloc, link
+                self.links.append(link)
+
+
+def main():
+    parser = Page()
+    html = (SITE / "index.html").read_text(encoding="utf-8")
+    parser.feed(html)
+    text = " ".join(html.split())
+    data = snapshots()
+    assert data["summary"] in text
+    assert data["loop"] == {"repeat_limit": [2, 4], "attempt_limit": [5, 10]}
+    assert data["scores"]["stale"][0] == [20, 0]
+    assert data["cases"]["outdated"]["scores"] == [1, 1, 1, 0]
+    assert "782 of 4,796" in text
+    links = [(SITE, link) for link in parser.links]
+    for doc in ROOT.glob("*.md"):
+        for link in re.findall(r"\]\(([^)]+)\)", doc.read_text(encoding="utf-8")):
+            links.append((ROOT, link))
+    for base, raw in links:
+        if raw.startswith(REPO + "blob/main/"):
+            base, raw = ROOT, raw.removeprefix(REPO + "blob/main/")
+        elif raw.startswith(PAGES):
+            base, raw = SITE, raw.removeprefix(PAGES)
+        url = urlsplit(raw)
+        if url.scheme == "https":
+            continue
+        assert not url.netloc and not url.scheme, raw
+        if not url.path:
+            if url.fragment:
+                assert url.fragment in parser.ids, raw
+            continue
+        target = base / url.path
+        assert target.is_file(), raw
+        if url.fragment and target.suffix == ".md":
+            heads = re.findall(r"^#+ (.*?)$", target.read_text(encoding="utf-8"), re.M)
+            assert url.fragment in [h.lower().replace(" ", "-") for h in heads], raw
+    print(
+        f"Checked {len(links)} references for local targets and verified demo fixtures."
+    )
+
+
+if __name__ == "__main__":
+    main()

@@ -4,12 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0e1622" />
-    <title>Empty Index Eval · Can your retrieval test catch a broken search?</title>
+    <title>Empty Index Eval · Would your AI test catch a failure?</title>
     <meta
       name="description"
-      content="Empty a search index and watch the score stay perfect. Try six retrieval checks, then take the Python tests back to your team."
+      content="See how retrying turns 2/4 into 4/4. Test AI judges, agent loops and retrieval with an open-source Python library."
     />
-    <meta property="og:image" content="https://dvlevin.github.io/empty-index-eval/cover.png" />
+    <meta
+      property="og:image"
+      content="https://dvlevin.github.io/empty-index-eval/cover.png"
+    />
     <link rel="icon" href="mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="trials.js"></script>
@@ -28,20 +31,24 @@
     <main id="start">
       <section class="wrap experiment" aria-labelledby="headline">
         <div class="hypothesis">
-          <h1 id="headline">A perfect score.<br />Is search working?</h1>
+          <h1 id="headline">
+            Search found nothing.<br />The AI test got 20/20.
+          </h1>
           <p>
-            Ten planetarium shows, each with a room and a start time. All 20 facts are in the chat
-            history. What if search finds nothing?
+            Would you launch on that score? Test the grader before you trust it.
+            Start with an empty index, then
+            <a href="#retries">see what retries hide</a>.
           </p>
           <div class="control">
             <label for="size">Documents in the index</label
-            ><output id="count" for="size">10 of 10</output>
-            <input id="size" type="range" min="0" max="10" value="10" step="1" />
+            ><output id="count" for="size">0 of 10</output>
+            <input id="size" type="range" min="0" max="10" value="0" step="1" />
           </div>
           <div class="actions">
-            <button id="empty" type="button">Empty the index</button>
+            <button id="empty" type="button">Restore all 10</button>
             <label class="history"
-              ><input id="history" type="checkbox" checked /> Keep chat history</label
+              ><input id="history" type="checkbox" checked /> Keep chat
+              history</label
             >
           </div>
         </div>
@@ -82,7 +89,7 @@
               y="243"
               fill="#f2c15a"
               font-family="monospace"
-              font-size="21"
+              font-size="32"
               text-anchor="middle"
             >
               0 documents
@@ -90,31 +97,199 @@
             <g id="sheets"></g>
           </svg>
           <div class="scores" aria-live="polite" aria-atomic="true">
-            <div>Whole prompt<strong id="leaky">20/20</strong></div>
-            <div>Retrieved evidence<strong id="earned">20/20</strong></div>
+            <div>
+              Anywhere in chat or search<strong id="leaky">20/20</strong>
+            </div>
+            <div>Current source only<strong id="earned">0/20</strong></div>
           </div>
         </div>
         <p id="verdict" aria-live="polite">
-          Both graders give full credit. Empty the index to see which one notices.
+          Old messages earned all 20 points. Test the grader before you trust
+          the score.
         </p>
         <small
           >Replay of
-          <a href="https://github.com/DVLevin/empty-index-eval/blob/main/build_replay.py"
+          <a
+            href="https://github.com/DVLevin/empty-index-eval/blob/main/build_replay.py"
             >22 Python runs</a
           >
-          on fictional data. Each question earns one point for the room and one for the start
-          time.</small
+          on ten fictional planetarium shows. Each show earns one point for its
+          room and one for its start time. The second grader requires the right
+          document from the current index.</small
         >
         <noscript
-          >Enable JavaScript for the replay, or <a href="#film">watch the film</a>.</noscript
+          >Enable JavaScript for the replay, or
+          <a href="#film">watch the film</a>.</noscript
         >
+      </section>
+      <section class="shop" id="retries" aria-labelledby="retry-heading">
+        <div class="wrap">
+          <span class="kicker"
+            >Release review &nbsp; / &nbsp; Fictional support pilot</span
+          >
+          <h2 id="retry-heading">
+            Four tasks passed. How many tries did it take?
+          </h2>
+          <div class="shopgrid">
+            <div>
+              <p>
+                A support team tested an AI judge three times per task. A pass
+                means it agreed with a human reviewer. Customer resolution needs
+                a separate measure. Change just the reporting rule.
+              </p>
+              <label for="metric">Which attempts count?</label>
+              <select id="metric">
+                <option value="any">At least one success</option>
+                <option value="first">First try only</option>
+                <option value="every">Every try succeeds</option>
+              </select>
+              <div id="reading" aria-live="polite">
+                <strong id="rate">4/4</strong>
+                <span id="implication"
+                  >The judge got every task right at least once. It got two
+                  right on the first try.</span
+                >
+              </div>
+            </div>
+            <div>
+              <table>
+                <caption>
+                  Same twelve runs, three ways to count
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">Try 1</th>
+                    <th scope="col">Try 2</th>
+                    <th scope="col">Try 3</th>
+                    <th scope="col">Counts?</th>
+                  </tr>
+                </thead>
+                <tbody id="matrix"></tbody>
+              </table>
+              <small id="summary"
+                >First try 2/4, any try 4/4, every try 1/4.</small
+              >
+              <p class="comparison">
+                <a
+                  href="https://github.com/DVLevin/empty-index-eval/blob/main/RETRIES.md"
+                  >Audit your own results ↗</a
+                >
+              </p>
+            </div>
+          </div>
+          <div class="loop" id="loop">
+            <div>
+              <h3>What if the judge keeps checking?</h3>
+              <p>
+                One refund, still pending. Each lookup costs two fictional
+                units. The judge keeps seeing the same result. Try stopping when
+                it repeats its work.
+              </p>
+              <label class="history"
+                ><input id="guard" type="checkbox" /> Stop on the first
+                repeat</label
+              >
+            </div>
+            <div class="meter" aria-live="polite">
+              <strong id="calls">5 calls · 10 units</strong>
+              <div id="steps" aria-hidden="true"></div>
+              <p id="stop">
+                The five-call limit ended the run. The refund is still
+                unverified.
+              </p>
+              <a
+                href="https://github.com/DVLevin/empty-index-eval/blob/main/TRACE.md#stop-a-live-loop-between-calls"
+                >Run this check in Python ↗</a
+              >
+            </div>
+          </div>
+          <div class="roles">
+            <h3>Before you expand the pilot</h3>
+            <dl>
+              <div>
+                <dt>Business owner</dt>
+                <dd>
+                  Count cases resolved on the first try. Include the cost of
+                  retries and staff time before promising savings.
+                </dd>
+              </div>
+              <div>
+                <dt>People &amp; training</dt>
+                <dd>
+                  Ask a support lead to show a new teammate when to take over.
+                  Check they can spot a refund claim without a receipt.
+                </dd>
+              </div>
+              <div>
+                <dt>Engineering</dt>
+                <dd>
+                  Log each decision and verify the receipt.
+                  <a
+                    href="https://github.com/DVLevin/empty-index-eval/blob/main/TRACE.md"
+                    >Set a stop rule</a
+                  >
+                  so a judge cannot keep asking the same question.
+                </dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </section>
+      <section class="wrap research" aria-labelledby="judge-heading" id="judge">
+        <div>
+          <span class="kicker">Public data &nbsp; / &nbsp; MT-Bench, 2023</span>
+          <h2 id="judge-heading">Would the same answer win twice?</h2>
+          <p>
+            We replayed published decisions from an AI judge. The same two
+            answers appeared in opposite orders. In 782 of 4,796 valid pairs,
+            the verdict changed.
+          </p>
+          <a
+            class="guide"
+            href="https://github.com/DVLevin/empty-index-eval/blob/main/REPLAY.md"
+            >Reproduce the counts ↗</a
+          >
+        </div>
+        <div>
+          <div class="stat">
+            <strong>16.3%</strong><span>changed verdict</span>
+          </div>
+          <dl>
+            <div>
+              <dt>Winner reversed</dt>
+              <dd>413</dd>
+            </div>
+            <div>
+              <dt>Winner changed to or from a tie</dt>
+              <dd>369</dd>
+            </div>
+            <div>
+              <dt>Same winner or two ties</dt>
+              <dd>4,014</dd>
+            </div>
+          </dl>
+          <small
+            >Four more pairs had an error. Two judgments per pair cannot tell us
+            how much variation came from order alone. These historical figures
+            measure consistency. Accuracy needs separate evidence.</small
+          >
+        </div>
       </section>
       <section class="shop" id="shop" aria-labelledby="shop-heading">
         <div class="wrap">
+          <span class="kicker"
+            >Evidence check &nbsp; / &nbsp; Fictional returns policy</span
+          >
           <h2 id="shop-heading">Is “30 days” enough proof?</h2>
           <p class="lead">
-            A customer asks how long they have to return a jacket. The shop requires the current
-            policy, revision 2. A draft, an old copy and the chat all say the same thing.
+            A customer asks how long they have to return a jacket. The shop
+            requires the current policy, revision 2. Five tests passed with a
+            source ID check. The sixth exposed an old copy with the same ID.
+            <span class="interactive"
+              >Switch to the current policy to verify the grader can also accept
+              good evidence.</span
+            >
           </p>
           <div class="shopgrid">
             <div>
@@ -123,25 +298,51 @@
                 <option value="empty">Nothing · fresh chat</option>
                 <option value="empty-stale">Nothing · answer in chat</option>
                 <option value="decoy">Unapproved draft</option>
-                <option value="outdated" selected>Approved ID · old revision</option>
+                <option value="outdated" selected>
+                  Approved ID · old revision
+                </option>
                 <option value="correct">Current policy</option>
-                <option value="correct-stale">Current policy · answer in chat</option>
+                <option value="correct-stale">
+                  Current policy · answer in chat
+                </option>
               </select>
-              <p id="source"></p>
-              <p id="lesson" aria-live="polite"></p>
+              <p id="source">returns-policy · revision 1</p>
+              <p id="lesson" aria-live="polite">
+                A trusted ID alone accepts the old policy. Checking revision 2
+                rejects it.
+              </p>
             </div>
             <div class="report" aria-live="polite">
               <h3>Does this grader give credit?</h3>
-              <dl id="rules"></dl>
+              <dl id="rules">
+                <div>
+                  <dt>Full prompt</dt>
+                  <dd class="bad">Yes · false pass</dd>
+                </div>
+                <div>
+                  <dt>Retrieved text</dt>
+                  <dd class="bad">Yes · false pass</dd>
+                </div>
+                <div>
+                  <dt>Text + source ID</dt>
+                  <dd class="bad">Yes · false pass</dd>
+                </div>
+                <div>
+                  <dt>Text + ID + revision</dt>
+                  <dd>No · correct</dd>
+                </div>
+              </dl>
               <small
                 >Each result comes from the
-                <a href="https://github.com/DVLevin/empty-index-eval/blob/main/sqlite_demo.py"
+                <a
+                  href="https://github.com/DVLevin/empty-index-eval/blob/main/sqlite_demo.py"
                   >SQLite example</a
-                >. A false pass means the grader awarded credit without the required
-                evidence.</small
+                >. A false pass means the grader awarded credit without the
+                required evidence.</small
               >
               <p class="comparison">
-                <a href="https://github.com/DVLevin/empty-index-eval/blob/main/COMPARISON.md"
+                <a
+                  href="https://github.com/DVLevin/empty-index-eval/blob/main/COMPARISON.md"
                   >See the Ragas comparison ↗</a
                 >
               </p>
@@ -153,10 +354,13 @@
         <div>
           <h2 id="film-title">Put the grader <br />to the test.</h2>
           <p>
-            Watch the 52-second story, then try it with your team. Pick a question and agree on the
-            source that would prove the answer.
+            A 52-second film about the test that got 20/20 with an empty index.
+            Then take ten minutes with your team to test one decision before
+            launch.
           </p>
-          <a class="guide" href="https://github.com/DVLevin/empty-index-eval/blob/main/ADOPTION.md"
+          <a
+            class="guide"
+            href="https://github.com/DVLevin/empty-index-eval/blob/main/ADOPTION.md"
             >Run the team exercise ↗</a
           >
         </div>
@@ -177,37 +381,70 @@
           <details>
             <summary>Read the film transcript</summary>
             <p>
-              My retrieval test scored 20/20. I emptied the search index. The score stayed perfect.
+              My retrieval test scored 20/20. I emptied the search index. The
+              score stayed perfect.
             </p>
             <p>
-              What if the return policy changed? A customer asks how long they have to return a
-              jacket. The assistant says 30 days. Did it check the current policy?
+              What if the return policy changed? A customer asks how long they
+              have to return a jacket. The assistant says 30 days. Did it check
+              the current policy?
             </p>
             <p>
-              Turn off search and keep the history. The grader still awards one point for finding
-              the answer in yesterday’s chat. Clear the chat and retrieve an unapproved draft. The
-              words match and it awards the point again. Both are false passes.
+              Turn off search and keep the history. The grader still awards one
+              point for finding the answer in yesterday’s chat. Clear the chat
+              and retrieve an unapproved draft. The words match and it awards
+              the point again. Both are false passes.
             </p>
             <p>
-              Checking the document ID rejects the draft. But what if search finds revision 1 of the
-              right policy and the catalog requires revision 2? Both copies still say 30 days.
-              Checking the ID alone passes five of the six tests. Checking the revision too passes
-              all six. This measures the grader on these fixtures. Customer answer quality needs a
-              separate test.
+              Checking the document ID rejects the draft. But what if search
+              finds revision 1 of the right policy and the catalog requires
+              revision 2? Both copies still say 30 days. Checking the ID alone
+              passes five of the six tests. Checking the revision too passes all
+              six. This measures the grader on these fixtures. Customer answer
+              quality needs a separate test.
             </p>
             <p>
-              Pick one question and an approved source. Test an empty index, a draft and an old
-              copy. Run the checks on every pull request. After cloning the repository, run
-              <code>python3 sqlite_demo.py</code> with Python 3.10+ and SQLite FTS5.
+              Pick one question and an approved source. Test an empty index, a
+              draft and an old copy. Run the checks on every pull request. After
+              cloning the repository, run
+              <code>python3 sqlite_demo.py</code> with Python 3.10+ and SQLite
+              FTS5.
             </p>
           </details>
         </div>
       </section>
+      <section
+        id="start-testing"
+        class="wrap setup"
+        aria-labelledby="cli-heading"
+      >
+        <h2 id="cli-heading">Would your grader catch it?</h2>
+        <p>
+          Install the
+          <a href="https://github.com/DVLevin/empty-index-eval#install"
+            >Python library</a
+          >, then run this offline self-test. It checks deliberately broken
+          examples. Your own judge stays disconnected until you supply its
+          decisions.
+        </p>
+        <code>python3 -m empty_index_eval demo</code>
+        <a
+          class="guide"
+          href="https://github.com/DVLevin/empty-index-eval/blob/main/JUDGES.md"
+          >Test your own judge ↗</a
+        >
+      </section>
     </main>
     <footer class="wrap">
       <span>Built by Dima Levin</span
-      ><a href="https://github.com/DVLevin/empty-index-eval#install">Python library ↗</a
-      ><a href="https://github.com/DVLevin/empty-index-eval/blob/main/LICENSE">Apache 2.0</a>
+      ><a
+        href="https://github.com/DVLevin/empty-index-eval/blob/main/RESEARCH.md"
+        >Research ↗</a
+      ><a href="https://github.com/DVLevin/empty-index-eval#install"
+        >Python library ↗</a
+      ><a href="https://github.com/DVLevin/empty-index-eval/blob/main/LICENSE"
+        >Apache 2.0</a
+      >
     </footer>
   </body>
 </html>

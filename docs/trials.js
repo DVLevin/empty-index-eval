@@ -166,5 +166,47 @@ const trials = {
         0
       ]
     }
+  },
+  "retry": {
+    "planned": [
+      "Refund",
+      "Exchange",
+      "Delivery",
+      "Receipt"
+    ],
+    "runs": 3,
+    "results": {
+      "Refund": [
+        false,
+        false,
+        true
+      ],
+      "Exchange": [
+        true,
+        false,
+        false
+      ],
+      "Delivery": [
+        false,
+        true,
+        true
+      ],
+      "Receipt": [
+        true,
+        true,
+        true
+      ]
+    }
+  },
+  "summary": "First try 2/4, any try 4/4, every try 1/4.",
+  "loop": {
+    "attempt_limit": [
+      5,
+      10
+    ],
+    "repeat_limit": [
+      2,
+      4
+    ]
   }
 };

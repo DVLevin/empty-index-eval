@@ -1,8 +1,31 @@
-# Does your team agree on what counts as evidence?
+# Should we let the assistant handle the next case on its own?
+
+**Keep human review on the disputed step until you can show what happened.** A refund promise, an AI judge’s approval and money returned to a customer are three different events. A receipt can connect them.
+
+## A ten-minute release review
+
+1. **Ask for predictions.** Give the room a fictional four-case pilot. The headline says all four passed. Ask the business owner and engineering lead what they think that means.
+2. **Change one reporting rule.** [Switch from any success to first try to every try](https://dvlevin.github.io/empty-index-eval/#retries). The same twelve judgments yield 4/4, 2/4 and 1/4. The judge was being compared with a reviewer. No count establishes customer resolution.
+3. **Choose the fallback.** [Stop the repeated lookup](https://dvlevin.github.io/empty-index-eval/#loop). Ask a team lead to teach a new colleague who takes the case and what independent record would allow approval.
+4. **Agree on the next release test.** Engineering adds one confirmed success, one convincing mistake and one missing receipt to an isolated test. A reviewer labels each before the run. Log all attempts and compare with those labels.
+
+| Role | Decision to own | What to bring to the next review |
+| --- | --- | --- |
+| CEO or operations owner | Expand, restrict or pause the pilot | Confirmed resolutions, retries, exceptions and cost per verified resolution |
+| HR, enablement or hiring lead | Can a second person run the test and explain when to escalate? | A teach-back with a new example, who takes over, and time spent reviewing |
+| CTO or engineering lead | Which checks should stop a release? | A reproducible failure, the fix, the same test passing, and the unchanged positive control |
+
+### Cost the actual workflow
+
+For the same time period, add model and tool costs across **all** attempts, paid review time, correction work and any allocated operating costs. Divide once by independently confirmed resolutions. When none are confirmed, report the spend and zero resolutions. A cost per resolution is undefined. Compare the same task mix and quality standard with the existing process. Track first-contact resolution and time to resolution separately.
+
+**Possible decision record.** “We kept refund approval with the support lead. The agent can draft replies. Before the next review, engineering will test an absent receipt and a confirmed receipt. Operations will sample the outcomes and record staff minutes.” This example describes a fictional pilot.
+
+## If the issue is search
 
 Start with one question that matters to a customer. Spend ten minutes finding out whether your evaluation would catch an answer supported by the wrong document.
 
-## Run a ten-minute exercise
+### Run a separate ten-minute search exercise
 
 **Minutes 0–2 · Predict.** Ask the room, “If I disconnect search but leave the answer in yesterday's chat, what should our retrieval score be?” Let product, engineering and QA write their predictions independently. A correct answer and a successful retrieval are separate outcomes.
 

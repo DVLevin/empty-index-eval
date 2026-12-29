@@ -6,6 +6,9 @@ from pathlib import Path
 
 from demo import score_run
 from empty_index_eval import audit
+from empty_index_eval.experiments import support_trials
+from empty_index_eval.retries import audit_retries
+from empty_index_eval.trace import run_bounded
 from fixtures import SCHEDULE
 from sqlite_demo import measure, retrieve
 
@@ -35,7 +38,32 @@ def snapshots():
             )
             record["scores"].append(check.actual)
 
-    return {"scores": scores, "cases": cases}
+    batch = support_trials()
+    summary = next(c.detail for c in audit_retries(batch) if c.key == "retry_masking")
+    loop = {}
+    for allowed in (5, 1):
+        run = run_bounded(
+            lambda i: dict(
+                action="lookup",
+                input_id="refund",
+                observation_id="pending",
+                decision="continue",
+                cost_units=2,
+            ),
+            max_attempts=5,
+            max_identical=allowed,
+        )
+        loop[run.stop_reason] = [
+            run.calls,
+            sum(t["cost_units"] for t in run.trace["attempts"]),
+        ]
+    return {
+        "scores": scores,
+        "cases": cases,
+        "retry": batch,
+        "summary": summary,
+        "loop": loop,
+    }
 
 
 if __name__ == "__main__":

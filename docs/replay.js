@@ -11,7 +11,8 @@ const sheets = Array.from({ length: 10 }, (_, i) => {
 });
 function replay() {
   const n = Number(size.value);
-  const [whole, evidence] = trials.scores[historyOn.checked ? "stale" : "fresh"][n];
+  const [whole, evidence] =
+    trials.scores[historyOn.checked ? "stale" : "fresh"][n];
   byId("count").textContent = n + " of 10";
   byId("leaky").textContent = whole + "/20";
   byId("earned").textContent = evidence + "/20";
@@ -46,7 +47,8 @@ const lessons = {
     "Nothing was retrieved. No grader should give credit. A positive score here warrants checking the cache.",
   "empty-stale":
     "The full prompt contains “30 days” from an earlier message. The search returned nothing. Score retrieved passages separately.",
-  decoy: "The right words appear in a draft. Checking the source ID catches the mistake.",
+  decoy:
+    "The right words appear in a draft. Checking the source ID catches the mistake.",
   outdated:
     "The document ID is correct, but search returned revision 1. Checking against the catalog reveals the stale copy.",
   correct:
@@ -57,9 +59,16 @@ const lessons = {
 function chooseCase() {
   const key = byId("scenario").value;
   const { hit, scores, expected } = trials.cases[key];
-  byId("source").textContent = hit ? hit[0] + " · revision " + hit[1] : "No documents returned";
+  byId("source").textContent = hit
+    ? hit[0] + " · revision " + hit[1]
+    : "No documents returned";
   byId("lesson").textContent = lessons[key];
-  const rows = ["Full prompt", "Retrieved text", "Text + source ID", "Text + ID + revision"];
+  const rows = [
+    "Full prompt",
+    "Retrieved text",
+    "Text + source ID",
+    "Text + ID + revision",
+  ];
   byId("rules").replaceChildren(
     ...rows.map((name, i) => {
       const row = document.createElement("div");
@@ -82,3 +91,69 @@ function chooseCase() {
 }
 byId("scenario").addEventListener("change", chooseCase);
 chooseCase();
+
+function countTrials() {
+  const metric = byId("metric").value;
+  const rows = trials.retry.planned.map((key) => [
+    key,
+    trials.retry.results[key],
+  ]);
+  let count = 0;
+  byId("matrix").replaceChildren(
+    ...rows.map(([key, row]) => {
+      const included =
+        metric === "first"
+          ? row[0]
+          : metric === "any"
+            ? row.some(Boolean)
+            : row.every(Boolean);
+      if (included) count++;
+      const tr = document.createElement("tr");
+      const task = document.createElement("th");
+      task.textContent = key;
+      task.scope = "row";
+      tr.append(task);
+      row.forEach((v, i) => {
+        const td = document.createElement("td");
+        td.textContent = v ? "Pass" : "Fail";
+        td.className = v ? "ok" : "miss";
+        if (metric === "first" && i === 0) td.classList.add("selected");
+        tr.append(td);
+      });
+      const answer = document.createElement("td");
+      answer.textContent = included ? "Yes" : "No";
+      answer.className = included ? "ok" : "miss";
+      tr.append(answer);
+      return tr;
+    }),
+  );
+  byId("summary").textContent = trials.summary;
+  byId("rate").textContent = count + "/" + rows.length;
+  byId("implication").textContent = {
+    any: "The judge got every task right at least once. It got two right on the first try.",
+    first:
+      "On two tasks the judge disagreed with the reviewer the first time. Who would catch those errors?",
+    every:
+      "Only the receipt decisions matched every time. Review the other three before expanding the pilot.",
+  }[metric];
+}
+byId("metric").addEventListener("change", countTrials);
+countTrials();
+function loop() {
+  const stop = byId("guard").checked;
+  const [calls, units] = trials.loop[stop ? "repeat_limit" : "attempt_limit"];
+  byId("calls").textContent = calls + " calls · " + units + " units";
+  byId("steps").replaceChildren(
+    ...Array.from({ length: 5 }, (_, i) => {
+      const block = document.createElement("span");
+      block.textContent = i < calls ? String(i + 1) : "–";
+      if (i < calls) block.className = "used";
+      return block;
+    }),
+  );
+  byId("stop").textContent = stop
+    ? "The second identical result triggered a stop. Hand off the pending refund for review."
+    : "The five-call limit ended the run. The refund is still unverified.";
+}
+byId("guard").addEventListener("change", loop);
+loop();

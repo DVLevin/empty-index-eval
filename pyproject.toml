@@ -4,12 +4,15 @@ build-backend = "hatchling.build"
 
 [project]
 name = "empty-index-eval"
-version = "0.1.0"
-description = "Detect credit from stale history, wrong sources and outdated revisions in retrieval evaluations."
+version = "0.2.0"
+description = "Test automated judges, retrieval graders and agent retries with controlled failures."
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 dependencies = []
+
+[project.scripts]
+empty-index-eval = "empty_index_eval.__main__:main"
 
 [project.urls]
 Repository = "https://github.com/DVLevin/empty-index-eval"
