@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from math import isfinite
 from typing import Literal
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = ["Check", "Trial", "assert_retrieval", "audit"]
 

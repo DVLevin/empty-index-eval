@@ -35,6 +35,8 @@ python3 -m empty_index_eval graph --challenge
 
 [Audit a memory write through the final answer](MEMORY.md) or [verify a multi-step answer against a graph](GRAPH.md). The challenges test the graders on **33 memory cases and 25 graph cases**. To assess your own assistant, capture its actual trace and compare it with a separately reviewed reference.
 
+**New in 0.5.0** · [Try the six-step timeline audit](https://dvlevin.github.io/empty-index-eval/timeline.html) or [read the guide](TIMELINE.md). A print shop has two Tuesday deadlines. After one moves to Friday, can the other job still be found? A grader checking only answers accepts 20 of 21 deliberately wrong runs. Run `python3 -m empty_index_eval timeline --challenge` to reproduce the comparison.
+
 ## A real export with a misleading perfect score
 
 We used Promptfoo's local Echo provider to replay twelve fictional responses. **12/12** passed the format assertion. A separate returns policy gives us the expected decisions. Here is what each rule would do with the same four requests.
@@ -50,12 +52,12 @@ We assigned one unit per call, ten per review and 100 per automatic mistake. Hum
 
 ## Install
 
-Use a virtual environment and the [GitHub release](https://github.com/DVLevin/empty-index-eval/releases/tag/v0.4.0). In a checkout you can install with `python3 -m pip install .` instead.
+Use a virtual environment and the [published 0.5.0 release](https://github.com/DVLevin/empty-index-eval/releases/tag/v0.5.0).
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install https://github.com/DVLevin/empty-index-eval/releases/download/v0.4.0/empty_index_eval-0.4.0-py3-none-any.whl
+python3 -m pip install https://github.com/DVLevin/empty-index-eval/releases/download/v0.5.0/empty_index_eval-0.5.0-py3-none-any.whl
 empty-index-eval --version
 empty-index-eval challenge
 ```
@@ -76,6 +78,7 @@ Expect **exit 1**. The first automatic decision is wrong. Two cases need a human
 | --- | --- | --- |
 | Your own grading function or boolean verdicts | [Run a fixed suite](SUITE.md) | False accepts, false rejects and missing observations |
 | A support ledger | [Check outcomes](OUTCOMES.md) | Reopened cases, refunds and incomplete follow-up |
+| A series of memory updates | [Check every step](TIMELINE.md) | Lost commitments, stale replays, wrong replacements and missing evidence |
 | A memory trace or graph path | [Check a memory](MEMORY.md) or [verify a chain](GRAPH.md) | Misplaced vectors, unsupported facts and expired edges |
 | A decision under review | [Replay the policy](POLICY.md) | Wrong automatic decisions, missing evidence, review capacity, cost |
 | A Promptfoo JSON export | [Import binary decisions](PROMPTFOO.md) | Assertions that pass while the outcome is wrong |

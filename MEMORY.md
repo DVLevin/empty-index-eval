@@ -13,6 +13,8 @@ python3 -m empty_index_eval memory --challenge --json
 
 Try deleting the correction from `trace.writes` while keeping the final answer intact. The second command now fails on `writes`. Restore the example and swap two values of `trace.index[].input`, leaving the IDs in place. The audit fails on `index`. Reordering intact rows is fine.
 
+For changes across several turns, [audit a timeline](TIMELINE.md) with the local candidate. Its example follows two jobs that share a deadline.
+
 ## Capture one controlled turn
 
 Use an isolated fixture with one question and at most one relevant current fact. Prepare the expected case before running the system and keep it outside the model prompt. Capture the trace independently. Combine both as a JSON object with exactly two keys, `case` and `trace`. The two sides of the distributed example were constructed together for demonstration.

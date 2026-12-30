@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "empty-index-eval"
-version = "0.4.0"
+version = "0.5.0"
 description = "Test AI graders and replay the cost, errors and human workload of automated decisions."
 requires-python = ">=3.10"
 license = "Apache-2.0"

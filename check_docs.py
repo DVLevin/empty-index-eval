@@ -1,11 +1,17 @@
 """Check public links and example counts offline. Run from the repository root."""
 
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from build_replay import snapshots
+from empty_index_eval.timeline import (
+    audit_timeline,
+    timeline_challenge,
+    timeline_example,
+)
 
 ROOT = Path(__file__).parent
 SITE = ROOT / "docs"
@@ -32,7 +38,59 @@ class Page(HTMLParser):
                 self.links.append(link)
 
 
+def check_timeline():
+    html = (SITE / "timeline.html").read_text(encoding="utf-8")
+    page = Page()
+    page.feed(html)
+    for link in page.links:
+        url = urlsplit(link)
+        assert not url.netloc and not url.scheme
+        if url.path:
+            assert (SITE / url.path).is_file()
+        elif url.fragment:
+            assert url.fragment in page.ids
+
+    match = re.search(
+        r'<script type="application/json" id="snapshots">(.+?)</script>', html, re.S
+    )
+    assert match
+    data = json.loads(match[1])
+    example = timeline_example()
+    assert len(data["steps"]) == 6
+    for lost in (False, True):
+        steps = data["steps"].copy()
+        if lost:
+            steps[1] = data["lost"]
+            example["trace"][1]["active"].pop(0)
+        audit = audit_timeline(**example)
+        assert audit["matched"] == (5 if lost else 6)
+        assert steps == [
+            dict(plan=plan, trace=trace, verdict=verdict)
+            for plan, trace, verdict in zip(
+                example["plan"], example["trace"], audit["steps"], strict=True
+            )
+        ]
+
+    def answer_only(plan, trace):
+        if len(plan) != len(trace):
+            return "inconclusive"
+        return (
+            "pass"
+            if all(t["answer"]["text"] in p["answers"] for p, t in zip(plan, trace))
+            else "fail"
+        )
+
+    broken = [
+        r
+        for r in timeline_challenge(answer_only)["cases"].values()
+        if r["expected"] == "fail"
+    ]
+    assert len(broken) == 21 and sum(r["observed"] == "pass" for r in broken) == 20
+    assert "20 of the 21" in " ".join(html.split())
+
+
 def main():
+    check_timeline()
     parser = Page()
     html = (SITE / "index.html").read_text(encoding="utf-8")
     parser.feed(html)

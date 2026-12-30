@@ -67,6 +67,7 @@ def _arguments(argv):
     for name, purpose in (
         ("graph", "Check the evidence chain for a graph answer"),
         ("memory", "Check a memory trace from write through answer"),
+        ("timeline", "Check state, sources, search and answers at every step"),
         ("outcomes", "Compare reported success with independent receipts"),
         ("suite", "Audit a fixed plan against recorded boolean verdicts"),
         ("demo", "Verify the controls against known synthetic faults"),
@@ -91,6 +92,12 @@ def _arguments(argv):
                 "--bind",
                 metavar="META",
                 help="Run metadata JSON. Required for additional cases.",
+            )
+        if name == "timeline":
+            sub.add_argument(
+                "--plan",
+                metavar="PLAN",
+                help="Read the plan separately and use file for the observed list",
             )
         if name == "promptfoo":
             sub.add_argument(
@@ -119,7 +126,7 @@ def _arguments(argv):
                 action="store_true",
                 help="Include 1-based position in the plan and decision outcome",
             )
-        if name in ("graph", "memory", "outcomes"):
+        if name in ("graph", "memory", "outcomes", "timeline"):
             inputs = sub.add_mutually_exclusive_group(required=True)
             inputs.add_argument(
                 "--example", action="store_true", help="Print fictional input JSON"
@@ -266,6 +273,32 @@ def _checks(args):
             f"{result['false_accept']} false accepts, {result['false_reject']} false rejects · "
             f"{result['missing']} missing, {result['unknown']} unknown, {result['error']} errors"
         )
+    elif args.action == "timeline":
+        from .timeline import audit_timeline, timeline_challenge, timeline_example
+
+        if args.plan is not None and (args.example or args.challenge):
+            raise ValueError("Use --plan only with an observed timeline file.")
+        if args.example:
+            print(json.dumps(timeline_example(), indent=2))
+            return 0
+        if args.challenge:
+            result = timeline_challenge()
+            result["status"] = "pass" if result["reproduced"] else "fail"
+            summary = f"{result['passed']}/{result['total']} fictional controls matched expectations"
+        else:
+            if args.plan is not None:
+                if args.file == args.plan == "-":
+                    raise ValueError("Use stdin for at most one input.")
+                result = audit_timeline(_load(args.plan), _load(args.file))
+            else:
+                data = _load(args.file)
+                if type(data) is not dict or data.keys() != {"plan", "trace"}:
+                    raise ValueError("Expected exactly plan and trace.")
+                result = audit_timeline(**data)
+            summary = (
+                f"{result['matched']}/{result['total']} steps matched · "
+                f"{result['failed']} failed, {result['missing']} inconclusive"
+            )
     else:
         from .outcomes import audit_outcomes, outcome_challenge, outcome_example
 
@@ -289,11 +322,15 @@ def _checks(args):
         print(json.dumps(dict(result, audit=args.action, exit_code=code)))
     else:
         print(result["status"].upper(), args.action, "·", summary)
+        for step in result.get("steps", []):
+            for field in ("failures", "missing"):
+                if step[field]:
+                    print(f"  Step {step['step']} · {field} · {', '.join(step[field])}")
     return code
 
 
 def _run(args):
-    if args.action in ("suite", "outcomes"):
+    if args.action in ("suite", "outcomes", "timeline"):
         return _checks(args)
     if args.action in ("memory", "graph"):
         return _evidence(args)

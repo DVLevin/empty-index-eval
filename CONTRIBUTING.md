@@ -6,6 +6,7 @@ Use Python 3.10+ with SQLite FTS5. Install from a local checkout in a virtual en
 python3 -m unittest -q
 python3 -m empty_index_eval demo
 python3 -m empty_index_eval challenge
+python3 -m empty_index_eval timeline --challenge
 python3 -m examples.histories
 python3 gate.py
 python3 plot.py --check
